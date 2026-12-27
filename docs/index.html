@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inbound Lead Router | Make + Apollo + Hunter + Groq + Supabase + HubSpot + Salesforce + Apify + Clay + MCP</title>
+<meta name="description" content="A live inbound lead router built only on free plans: Make, Apollo, Hunter, Groq, Supabase, HubSpot, Salesforce, Apify, Clay and an MCP server.">
+<meta property="og:title" content="Inbound Lead Router">
+<meta property="og:description" content="Type a work email and watch 10 tools enrich, check, score and route it in seconds. Built by Utkarsh Kapoor.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%237c5cff'/><path d='M8 16h8l4-6M16 16l4 6M20 10h4M20 22h4' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round'/></svg>">
+<style>
+:root{
+  --bg:#0b0d14; --panel:#121624; --panel2:#171c2e; --line:#252b42; --text:#e9ecf5; --muted:#9aa3bd; --faint:#6b7391;
+  --accent:#7c5cff; --accent2:#22d3ee; --hot:#ff6b4a; --warm:#f5b83d; --cool:#4ade80; --bad:#f87171;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Inter,Arial,sans-serif}
+a{color:var(--accent2);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header.nav{position:sticky;top:0;z-index:20;background:rgba(11,13,20,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--text)}
+.brand i{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:inline-block}
+nav a{color:var(--muted);margin-left:18px;font-size:14px}
+nav a:hover{color:var(--text);text-decoration:none}
+.hero{padding:80px 0 40px;text-align:center;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:-200px 0 auto 0;height:520px;background:radial-gradient(600px 260px at 50% 40%,rgba(124,92,255,.28),transparent 70%),radial-gradient(400px 200px at 70% 60%,rgba(34,211,238,.14),transparent 70%);pointer-events:none}
+.pill{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);border:1px solid var(--line);background:var(--panel);padding:6px 12px;border-radius:999px}
+.pill b{color:var(--cool)}
+h1{font-size:clamp(34px,6vw,60px);line-height:1.05;margin:18px 0 14px;letter-spacing:-.02em}
+h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(16px,2.2vw,20px);color:var(--muted);max-width:760px;margin:0 auto}
+.cta{display:flex;gap:12px;justify-content:center;margin-top:28px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:10px;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;font-size:15px}
+.btn:hover{text-decoration:none;border-color:#3a4366}
+.btn.primary{background:linear-gradient(135deg,var(--accent),#5b8cff);border:0;color:#fff}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:46px auto 0;max-width:860px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.stat b{display:block;font-size:28px}
+.stat span{color:var(--muted);font-size:13px}
+section{padding:64px 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(24px,3.5vw,34px);margin:0 0 8px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 28px;max-width:720px}
+.tools{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.tool{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.tool b{display:block;font-size:15px}
+.tool small{color:var(--muted);font-size:13px;line-height:1.4;display:block;margin-top:4px}
+.tool .tag{font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin-top:8px}
+.step{flex:1 1 130px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;position:relative}
+.step .n{font-size:11px;color:var(--faint)}
+.step b{display:block;font-size:14px}
+.step small{color:var(--muted);font-size:12.5px}
+.arrow{align-self:center;color:var(--faint);font-size:18px}
+.branch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.grid2{display:grid;grid-template-columns:1.05fr 1fr;gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+input,textarea{width:100%;background:#0e1220;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:12px 14px;font-size:15px;font-family:inherit}
+input:focus,textarea:focus{outline:2px solid rgba(124,92,255,.5);border-color:transparent}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.note{font-size:12.5px;color:var(--faint);margin-top:10px}
+.checks{list-style:none;padding:0;margin:0}
+.checks li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line);color:var(--muted);font-size:14px}
+.checks li:last-child{border-bottom:0}
+.dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none;margin-top:1px;display:grid;place-items:center;font-size:12px}
+.checks li.run .dot{border-color:var(--accent);border-top-color:transparent;animation:spin .8s linear infinite}
+.checks li.ok{color:var(--text)}
+.checks li.ok .dot{background:var(--cool);border-color:var(--cool);color:#06210f}
+.checks li.skip .dot{background:var(--line)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.result{margin-top:16px;display:none}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;font-size:14px}
+.kv dt{color:var(--faint)}
+.kv dd{margin:0}
+.score{display:flex;align-items:center;gap:14px;margin:6px 0 14px}
+.ring{--p:0;width:74px;height:74px;border-radius:50%;background:conic-gradient(var(--c,var(--accent)) calc(var(--p)*1%),#22283d 0);display:grid;place-items:center;flex:none}
+.ring b{width:58px;height:58px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-size:20px}
+.badge{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin:2px 4px 2px 0}
+.badge.hot{color:var(--hot);border-color:rgba(255,107,74,.4)}
+.badge.ok{color:var(--cool);border-color:rgba(74,222,128,.35)}
+.badge.warn{color:var(--warm);border-color:rgba(245,184,61,.35)}
+.badge.bad{color:var(--bad);border-color:rgba(248,113,113,.35)}
+.err{color:var(--bad);font-size:14px;margin-top:10px}
+.chat{display:flex;flex-direction:column;height:430px}
+.msgs{flex:1;overflow:auto;padding-right:4px}
+.msg{max-width:88%;margin:8px 0;padding:10px 13px;border-radius:12px;font-size:14.5px;white-space:pre-wrap}
+.msg.me{margin-left:auto;background:#2a2360;border:1px solid #3b3180}
+.msg.bot{background:var(--panel2);border:1px solid var(--line)}
+.msg .via{display:block;font-size:11.5px;color:var(--faint);margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{font-size:12.5px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:999px;padding:5px 11px;cursor:pointer}
+.chip:hover{color:var(--text)}
+.ask{display:flex;gap:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--faint);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+td small{color:var(--muted)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.empty{color:var(--faint);padding:22px;text-align:center}
+.gif{border:1px solid var(--line);border-radius:var(--r);max-width:100%;display:block;margin-top:18px}
+.limits td:first-child{font-weight:600}
+footer{padding:36px 0 60px;color:var(--faint);font-size:14px;border-top:1px solid var(--line)}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media (max-width:900px){.tools{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.arrow{display:none}nav a.hide-sm{display:none}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><i></i>Inbound Lead Router</a>
+    <nav>
+      <a href="#demo">Live demo</a>
+      <a href="#chat">Ask the pipeline</a>
+      <a class="hide-sm" href="#weekly">Hiring companies</a>
+      <a class="hide-sm" href="#how">How it works</a>
+      <a id="ghNav" href="#">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <span class="pill"><b>&#9679;</b> Live demo &middot; built only on free plans &middot; &#8377;0 to run</span>
+      <h1>Every inbound lead,<br><span>enriched, checked, scored and routed</span><br>in seconds.</h1>
+      <p class="lead">Type a work email. Make sends it through Apollo, Hunter and a Groq AI score, saves it in Supabase, and routes it to HubSpot, plus Salesforce if it is hot. An MCP server lets you ask the pipeline questions in plain English.</p>
+      <div class="cta">
+        <a class="btn primary" href="#demo">Try it with your email</a>
+        <a class="btn" href="#chat">Ask the pipeline</a>
+        <a class="btn" id="ghBtn" href="#">View the code</a>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="sTotal">-</b><span>leads processed</span></div>
+        <div class="stat"><b id="sHot">-</b><span>hot leads (70+)</span></div>
+        <div class="stat"><b id="sAvg">-</b><span>average fit score</span></div>
+        <div class="stat"><b id="sHiring">-</b><span>hiring companies this week</span></div>
+      </div>
+    </div>
+  </div>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <p class="sub">Two Make scenarios, one database, one MCP server. Everything runs on free tiers with daily limits so the free credits can't be used up.</p>
+
+      <div class="card">
+        <div class="tag" style="font-size:12px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em">Flow 1 &middot; live, from the form below</div>
+        <div class="flow" style="margin-top:12px">
+          <div class="step"><span class="n">1</span><b>Web form</b><small>Name + work email</small></div><span class="arrow">&rarr;</span>
+          <div class="step"><span class="n">2</span><b>Make</b><small>Webhook starts the scenario</small></div><span class="arrow">&rarr;</span>
+          <div class="step"><span class="n">3</span><b>Apollo</b><small>Fills in title, company, size, industry</small></div><span class="arrow">&rarr;</span>
+          <div class="step"><span class="n">4</span><b>Hunter</b><small>Checks the email is real</small></div><span class="arrow">&rarr;</span>
+          <div class="step"><span class="n">5</span><b>Groq AI</b><small>Scores fit 0-100 with a reason</small></div><span class="arrow">&rarr;</span>
+          <div class="step"><span class="n">6</span><b>Route</b><small>HubSpot always. Salesforce if 70+</small></div><span class="arrow">&rarr;</span>
+          <div class="step"><span class="n">7</span><b>Supabase</b><small>Saves the lead, page shows result</small></div>
+        </div>
+      </div>
+
+      <div class="grid2" style="margin-top:20px">
+        <div class="card">
+          <div style="font-size:12px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em">Flow 2 &middot; every Monday</div>
+          <div class="flow" style="margin-top:12px">
+            <div class="step"><b>Apify</b><small>Scrapes job boards for growth and automation roles</small></div><span class="arrow">&rarr;</span>
+            <div class="step"><b>Make</b><small>Saves new hiring companies to Supabase</small></div><span class="arrow">&rarr;</span>
+            <div class="step"><b>Clay</b><small>Researches each company and writes a first line</small></div>
+          </div>
+        </div>
+        <div class="card">
+          <div style="font-size:12px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em">Chat &middot; ask the pipeline</div>
+          <div class="flow" style="margin-top:12px">
+            <div class="step"><b>Your question</b><small>"Show my hottest leads"</small></div><span class="arrow">&rarr;</span>
+            <div class="step"><b>Groq</b><small>Picks which tool to call</small></div><span class="arrow">&rarr;</span>
+            <div class="step"><b>MCP server</b><small>Reads live lead data from Supabase</small></div>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin:36px 0 12px">The 10 tools</h3>
+      <div class="tools">
+        <div class="tool"><span class="tag">Orchestration</span><b>Make</b><small>Runs both flows: webhook, routing, schedule</small></div>
+        <div class="tool"><span class="tag">Enrichment</span><b>Apollo</b><small>People Enrichment API, 1 credit per lead</small></div>
+        <div class="tool"><span class="tag">Email check</span><b>Hunter</b><small>Email Verifier: valid, risky or invalid</small></div>
+        <div class="tool"><span class="tag">AI scoring + chat</span><b>Groq</b><small>Open models on the free tier</small></div>
+        <div class="tool"><span class="tag">Database</span><b>Supabase</b><small>Postgres tables + Edge Functions</small></div>
+        <div class="tool"><span class="tag">Marketing CRM</span><b>HubSpot</b><small>Every lead lands here</small></div>
+        <div class="tool"><span class="tag">Sales CRM</span><b>Salesforce</b><small>Only hot leads (70+) become Salesforce Leads</small></div>
+        <div class="tool"><span class="tag">Scraping</span><b>Apify</b><small>Weekly job-board scrape</small></div>
+        <div class="tool"><span class="tag">Research</span><b>Clay</b><small>Claygent research + personal first line</small></div>
+        <div class="tool"><span class="tag">AI tool access</span><b>MCP</b><small>Own MCP server the AI calls for live data</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo">
+    <div class="wrap">
+      <h2>Live demo</h2>
+      <p class="sub">Use your own work email. You'll see what each tool found. Personal emails like Gmail work too, but Apollo usually has nothing on them, so they score low.</p>
+      <div class="grid2">
+        <form class="card" id="leadForm" autocomplete="on">
+          <label for="name">Your name</label>
+          <input id="name" name="name" required maxlength="80" placeholder="Priya Raman">
+          <label for="email">Work email</label>
+          <input id="email" name="email" type="email" required maxlength="120" placeholder="priya@yourcompany.com">
+          <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+          <div style="margin-top:16px"><button class="btn primary" id="go" type="submit">Route my lead &rarr;</button></div>
+          <p class="note">Limited to a few new leads a day to stay inside free plans. What you enter is saved in this demo's Supabase, HubSpot and Salesforce test accounts and used for nothing else.</p>
+          <div class="err" id="formErr"></div>
+        </form>
+        <div class="card">
+          <ul class="checks" id="checks">
+            <li data-k="make"><span class="dot"></span><span><b>Make</b> receives the form</span></li>
+            <li data-k="apollo"><span class="dot"></span><span><b>Apollo</b> looks up the person and company</span></li>
+            <li data-k="hunter"><span class="dot"></span><span><b>Hunter</b> checks the email</span></li>
+            <li data-k="groq"><span class="dot"></span><span><b>Groq</b> scores the fit</span></li>
+            <li data-k="route"><span class="dot"></span><span><b>Routing</b> to HubSpot / Salesforce</span></li>
+            <li data-k="db"><span class="dot"></span><span><b>Supabase</b> saves the record</span></li>
+          </ul>
+          <div class="result" id="result"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="chat">
+    <div class="wrap">
+      <h2>Ask the pipeline</h2>
+      <p class="sub">Groq answers by calling this project's own MCP server, which reads the live lead data. It never shows emails.</p>
+      <div class="grid2">
+        <div class="card chat">
+          <div class="msgs" id="msgs">
+            <div class="msg bot">Hi! Ask me about the leads in this pipeline.<span class="via">Groq + MCP</span></div>
+          </div>
+          <div class="chips" id="chips">
+            <span class="chip">Show my hottest leads</span>
+            <span class="chip">How many leads went to Salesforce?</span>
+            <span class="chip">Any fintech leads?</span>
+            <span class="chip">Which companies are hiring this week?</span>
+          </div>
+          <form class="ask" id="askForm">
+            <input id="q" maxlength="300" placeholder="Ask about the leads..." autocomplete="off">
+            <button class="btn primary" id="askBtn" type="submit">Ask</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="row"><h3 style="margin:0">Latest leads</h3><span class="badge">names shortened</span></div>
+          <div class="tablewrap" style="border:0;background:transparent">
+            <table>
+              <thead><tr><th>Lead</th><th>Score</th><th>Sent to</th></tr></thead>
+              <tbody id="recent"><tr><td colspan="3" class="empty">Loading...</td></tr></tbody>
+            </table>
+          </div>
+          <p class="note">Rows marked "demo" are invented sample leads, so the chat has data on day one.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="weekly">
+    <div class="wrap">
+      <div class="row">
+        <div>
+          <h2>This week's hiring companies, researched in Clay</h2>
+          <p class="sub" style="margin:0">Apify finds companies hiring for growth and automation roles. Clay researches each one and writes a first line a seller could open with.</p>
+        </div>
+        <button class="btn" id="csvBtn" type="button" disabled>Download CSV</button>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Company</th><th>Hiring for</th><th>Clay research</th><th>First line</th></tr></thead>
+          <tbody id="hiring"><tr><td colspan="4" class="empty">Loading...</td></tr></tbody>
+        </table>
+      </div>
+      <img class="gif" id="clayGif" src="assets/clay-run.gif" alt="Recording of the weekly Clay research run" loading="lazy" onerror="this.remove()">
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Built to stay free</h2>
+      <p class="sub">Every tool runs on its free plan. These limits protect the credits.</p>
+      <div class="tablewrap">
+        <table class="limits">
+          <thead><tr><th>Tool</th><th>Free plan</th><th>How this project stays inside it</th></tr></thead>
+          <tbody>
+            <tr><td>Make</td><td>1,000 credits a month, 2 active scenarios</td><td>Exactly 2 scenarios. Limits and duplicates are stopped before Make runs.</td></tr>
+            <tr><td>Apollo</td><td>Free credits for enrichment</td><td>A few new leads a day, 45 a month. Same email twice reuses the saved result.</td></tr>
+            <tr><td>Hunter</td><td>Monthly free verifications</td><td>Same daily limit as Apollo.</td></tr>
+            <tr><td>Groq</td><td>Free tier with rate limits</td><td>Chat capped per day. Short answers.</td></tr>
+            <tr><td>Supabase</td><td>Free project, Edge Functions included</td><td>Small tables. Tables are locked; only server code reads them.</td></tr>
+            <tr><td>Apify</td><td>$5 free usage a month</td><td>One small scrape a week.</td></tr>
+            <tr><td>Clay</td><td>Free plan, no API</td><td>Clay runs once a week by hand; results load into Supabase.</td></tr>
+            <tr><td>HubSpot / Salesforce</td><td>Free CRM / Developer Edition</td><td>Test accounts only.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Built by <a href="https://www.linkedin.com/in/utkarsh-kapoor-618256203" target="_blank" rel="noopener">Utkarsh Kapoor</a> &middot; <a href="https://autothynk.com" target="_blank" rel="noopener">Autothynk</a></span>
+    <span><a id="ghFoot" href="#">Source on GitHub</a></span>
+  </div>
+</footer>
+
+<script>
+// ---- Settings -------------------------------------------------------------
+const CONFIG = {
+  FUNCTIONS_URL: "https://YOUR_PROJECT_REF.supabase.co/functions/v1",
+  GITHUB_URL: "https://github.com/utkarshkapoor95/inbound-lead-router"
+};
+// ---------------------------------------------------------------------------
+
+for (const id of ["ghNav", "ghBtn", "ghFoot"]) document.getElementById(id).href = CONFIG.GITHUB_URL;
+
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const scoreColor = (s) => (s >= 70 ? "var(--hot)" : s >= 40 ? "var(--warm)" : "var(--faint)");
+const emailBadge = (st) => {
+  const s = String(st || "unknown").toLowerCase();
+  const cls = s === "valid" ? "ok" : s === "invalid" ? "bad" : "warn";
+  const label = { valid: "email valid", invalid: "email invalid", accept_all: "accepts all mail", webmail: "personal email", disposable: "throwaway email" }[s] || "email unknown";
+  return `<span class="badge ${cls}">${esc(label)}</span>`;
+};
+const routeBadges = (r) => String(r || "").split("+").map((x) => x.trim()).filter(Boolean)
+  .map((x) => `<span class="badge ${x === "Salesforce" ? "hot" : ""}">${esc(x)}</span>`).join("");
+
+let hiringRows = [];
+
+async function loadPublic() {
+  try {
+    const r = await fetch(`${CONFIG.FUNCTIONS_URL}/public-data`);
+    const d = await r.json();
+    $("#sTotal").textContent = d.stats.total_leads;
+    $("#sHot").textContent = d.stats.hot_leads;
+    $("#sAvg").textContent = d.stats.average_score;
+    $("#sHiring").textContent = d.stats.hiring_companies_this_week;
+    $("#recent").innerHTML = d.recent.length ? d.recent.map((l) => `
+      <tr><td><b>${esc(l.name)}</b>${l.demo_data ? ' <span class="badge">demo</span>' : ""}<br><small>${esc(l.title || "")}${l.company ? " &middot; " + esc(l.company) : ""}</small></td>
+      <td><b style="color:${scoreColor(l.score)}">${esc(l.score ?? "-")}</b></td>
+      <td>${routeBadges(l.route)}</td></tr>`).join("") : `<tr><td colspan="3" class="empty">No leads yet. Be the first.</td></tr>`;
+    hiringRows = d.hiring || [];
+    $("#hiring").innerHTML = hiringRows.length ? hiringRows.map((h) => `
+      <tr><td><b>${esc(h.company)}</b><br><small>${esc(h.company_domain || h.location || "")}</small></td>
+      <td>${/^https?:\/\//i.test(h.job_url || "") ? `<a href="${esc(h.job_url)}" target="_blank" rel="noopener nofollow">${esc(h.job_title)}</a>` : esc(h.job_title)}<br><small>${esc(h.location || "")}</small></td>
+      <td><small>${h.clay_researched ? esc(h.clay_summary) : "Waiting for this week's Clay run"}</small></td>
+      <td><small>${esc(h.clay_first_line || "")}</small></td></tr>`).join("") : `<tr><td colspan="4" class="empty">This week's list is on its way.</td></tr>`;
+    $("#csvBtn").disabled = !hiringRows.length;
+  } catch (e) {
+    $("#recent").innerHTML = `<tr><td colspan="3" class="empty">Couldn't load right now.</td></tr>`;
+    $("#hiring").innerHTML = `<tr><td colspan="4" class="empty">Couldn't load right now.</td></tr>`;
+  }
+}
+
+$("#csvBtn").addEventListener("click", () => {
+  const cols = ["company", "company_domain", "job_title", "location", "job_url", "clay_summary", "clay_first_line", "week_of"];
+  const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const csv = [cols.join(","), ...hiringRows.map((r) => cols.map((c) => cell(r[c])).join(","))].join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  a.download = `hiring-companies-${hiringRows[0]?.week_of || "this-week"}.csv`;
+  a.click();
+});
+
+// ---- Live demo ----
+const steps = ["make", "apollo", "hunter", "groq", "route", "db"];
+function setStep(i, state) {
+  const li = document.querySelector(`#checks li[data-k="${steps[i]}"]`);
+  li.className = state;
+  li.querySelector(".dot").textContent = state === "ok" ? "\u2713" : "";
+}
+function resetSteps() { steps.forEach((_, i) => setStep(i, "")); }
+
+let ticker;
+$("#leadForm").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const f = ev.target;
+  $("#formErr").textContent = "";
+  $("#result").style.display = "none";
+  $("#go").disabled = true;
+  resetSteps();
+  let i = 0;
+  setStep(0, "run");
+  ticker = setInterval(() => { if (i < steps.length - 1) { setStep(i, "ok"); i++; setStep(i, "run"); } }, 1800);
+  try {
+    const r = await fetch(`${CONFIG.FUNCTIONS_URL}/submit`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: f.name.value, email: f.email.value, website: f.website.value }),
+    });
+    const d = await r.json();
+    clearInterval(ticker);
+    if (!r.ok || !d.ok) {
+      resetSteps();
+      $("#formErr").textContent = d.error || "Something went wrong. Please try again.";
+      return;
+    }
+    steps.forEach((_, k) => setStep(k, "ok"));
+    showResult(d.lead || {}, d.cached);
+    loadPublic();
+  } catch (e) {
+    clearInterval(ticker);
+    resetSteps();
+    $("#formErr").textContent = "Couldn't reach the router. Please try again in a minute.";
+  } finally {
+    $("#go").disabled = false;
+  }
+});
+
+function showResult(l, cached) {
+  const s = Number(l.fit_score ?? 0);
+  const label = s >= 70 ? "Hot lead" : s >= 40 ? "Warm lead" : "Low fit";
+  $("#result").innerHTML = `
+    ${cached ? '<p class="note" style="margin-top:0">This email was already routed, so here is the saved result (no credits used).</p>' : ""}
+    <div class="score"><div class="ring" style="--p:${s};--c:${scoreColor(s)}"><b>${s}</b></div>
+      <div><b>${label}</b><br><small style="color:var(--muted)">${esc(l.score_reason || "")}</small></div></div>
+    <dl class="kv">
+      <dt>Name</dt><dd>${esc(l.full_name || "-")}</dd>
+      <dt>Title</dt><dd>${esc(l.title || "Not found in Apollo")}</dd>
+      <dt>Company</dt><dd>${esc(l.company || "-")}${l.company_size ? ` <small style="color:var(--muted)">(${esc(l.company_size)} people)</small>` : ""}</dd>
+      <dt>Industry</dt><dd>${esc(l.industry || "-")}</dd>
+      <dt>Email check</dt><dd>${emailBadge(l.email_status)}</dd>
+      <dt>Sent to</dt><dd>${routeBadges(l.route) || "-"}</dd>
+    </dl>`;
+  $("#result").style.display = "block";
+}
+
+// ---- Chat ----
+function addMsg(text, who, via) {
+  const div = document.createElement("div");
+  div.className = `msg ${who}`;
+  div.textContent = text;
+  if (via) { const s = document.createElement("span"); s.className = "via"; s.textContent = via; div.appendChild(s); }
+  $("#msgs").appendChild(div);
+  $("#msgs").scrollTop = $("#msgs").scrollHeight;
+  return div;
+}
+async function ask(q) {
+  q = q.trim();
+  if (!q) return;
+  addMsg(q, "me");
+  $("#q").value = "";
+  $("#askBtn").disabled = true;
+  const wait = addMsg("Thinking...", "bot");
+  try {
+    const r = await fetch(`${CONFIG.FUNCTIONS_URL}/chat`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: q }) });
+    const d = await r.json();
+    wait.remove();
+    if (!r.ok || !d.ok) addMsg(d.error || "Something went wrong.", "bot");
+    else addMsg(d.answer, "bot", d.tools_used?.length ? `Groq called MCP tool: ${d.tools_used.join(", ")}` : "Groq");
+  } catch (e) {
+    wait.remove();
+    addMsg("Couldn't reach the chat right now.", "bot");
+  } finally {
+    $("#askBtn").disabled = false;
+  }
+}
+$("#askForm").addEventListener("submit", (e) => { e.preventDefault(); ask($("#q").value); });
+$("#chips").addEventListener("click", (e) => { if (e.target.classList.contains("chip")) ask(e.target.textContent); });
+
+loadPublic();
+</script>
+</body>
+</html>
