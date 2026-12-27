@@ -184,16 +184,16 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
       <h3 style="margin:36px 0 12px">The 10 tools</h3>
       <div class="tools">
-        <div class="tool"><span class="tag">Orchestration</span><b>Make</b><small>Runs both flows: webhook, routing, schedule</small></div>
-        <div class="tool"><span class="tag">Enrichment</span><b>Apollo</b><small>People Enrichment API, 1 credit per lead</small></div>
-        <div class="tool"><span class="tag">Email check</span><b>Hunter</b><small>Email Verifier: valid, risky or invalid</small></div>
-        <div class="tool"><span class="tag">AI scoring + chat</span><b>Groq</b><small>Open models on the free tier</small></div>
-        <div class="tool"><span class="tag">Database</span><b>Supabase</b><small>Postgres tables + Edge Functions</small></div>
-        <div class="tool"><span class="tag">Marketing CRM</span><b>HubSpot</b><small>Every lead lands here</small></div>
-        <div class="tool"><span class="tag">Sales CRM</span><b>Salesforce</b><small>Only hot leads (70+) become Salesforce Leads</small></div>
-        <div class="tool"><span class="tag">Scraping</span><b>Apify</b><small>Weekly job-board scrape</small></div>
-        <div class="tool"><span class="tag">Research</span><b>Clay</b><small>Claygent research + personal first line</small></div>
-        <div class="tool"><span class="tag">AI tool access</span><b>MCP</b><small>Own MCP server the AI calls for live data</small></div>
+        <div class="tool"><span class="tag">The conductor</span><b>Make</b><small>Runs both flows step by step: catches the form, calls each tool, decides where the lead goes, and starts the Monday job.</small></div>
+        <div class="tool"><span class="tag">Who is this?</span><b>Apollo</b><small>Looks up the email and fills in the person's job title, company, company size and industry.</small></div>
+        <div class="tool"><span class="tag">Is the email real?</span><b>Hunter</b><small>Checks the email address can receive mail: valid, risky or invalid.</small></div>
+        <div class="tool"><span class="tag">The judge</span><b>Groq AI</b><small>Reads everything found and gives the lead a 0-100 fit score with a one-line reason. Also answers the chat box.</small></div>
+        <div class="tool"><span class="tag">The memory</span><b>Supabase</b><small>The database that stores every lead and hiring company, and runs the small back-end that feeds this page.</small></div>
+        <div class="tool"><span class="tag">Marketing list</span><b>HubSpot</b><small>Every lead is saved here as a contact, marked "lead" or "sales qualified".</small></div>
+        <div class="tool"><span class="tag">Sales team</span><b>Salesforce</b><small>Only hot leads (score 70+) are created here, so sales only sees the best ones.</small></div>
+        <div class="tool"><span class="tag">The scout</span><b>Apify</b><small>Every Monday, collects 25 fresh job posts for growth and automation roles in India.</small></div>
+        <div class="tool"><span class="tag">The researcher</span><b>Clay</b><small>Researches each hiring company and writes a short summary and a personal opening line for outreach.</small></div>
+        <div class="tool"><span class="tag">AI's data door</span><b>MCP server</b><small>A small server that lets the AI read live lead data safely, so chat answers come from real records, never guesses.</small></div>
       </div>
     </div>
   </section>
@@ -398,6 +398,11 @@ $("#leadForm").addEventListener("submit", async (ev) => {
     });
     const d = await r.json();
     clearInterval(ticker);
+    if (d.limited) {
+      steps.forEach((_, k) => setStep(k, "ok"));
+      showResult(SAMPLE_LEAD, false, true);
+      return;
+    }
     if (!r.ok || !d.ok) {
       resetSteps();
       $("#formErr").textContent = d.error || "Something went wrong. Please try again.";
@@ -415,11 +420,19 @@ $("#leadForm").addEventListener("submit", async (ev) => {
   }
 });
 
-function showResult(l, cached) {
+// Shown when today's free demo runs are used up, so visitors still see a real result.
+const SAMPLE_LEAD = {
+  full_name: "Priya Raman (sample)", title: "Head of Growth", company: "Brightpath Labs", company_size: 180,
+  industry: "fintech", email_status: "valid", fit_score: 91, route: "HubSpot + Salesforce",
+  score_reason: "Growth leader at a 180-person fintech: decision maker, right size.",
+};
+
+function showResult(l, cached, sample) {
   const s = Number(l.fit_score ?? 0);
   const label = s >= 70 ? "Hot lead" : s >= 40 ? "Warm lead" : "Low fit";
   $("#result").innerHTML = `
     ${cached ? '<p class="note" style="margin-top:0">This email was already routed, so here is the saved result (no credits used).</p>' : ""}
+    ${sample ? '<p class="note" style="margin-top:0">Today\'s free demo runs are used up, so here is a sample result from an earlier run. Try again tomorrow, or ask the chat about the leads below.</p>' : ""}
     <div class="score"><div class="ring" style="--p:${s};--c:${scoreColor(s)}"><b>${s}</b></div>
       <div><b>${label}</b><br><small style="color:var(--muted)">${esc(l.score_reason || "")}</small></div></div>
     <dl class="kv">
@@ -427,6 +440,7 @@ function showResult(l, cached) {
       <dt>Title</dt><dd>${esc(l.title || "Not found in Apollo")}</dd>
       <dt>Company</dt><dd>${esc(l.company || "-")}${l.company_size ? ` <small style="color:var(--muted)">(${esc(l.company_size)} people)</small>` : ""}</dd>
       <dt>Industry</dt><dd>${esc(l.industry || "-")}</dd>
+      <dt>Found in Apollo</dt><dd>${l.apollo_matched === false ? "No match (role or personal email)" : "Yes"}</dd>
       <dt>Email check</dt><dd>${emailBadge(l.email_status)}</dd>
       <dt>Sent to</dt><dd>${routeBadges(l.route) || "-"}</dd>
     </dl>`;

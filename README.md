@@ -5,7 +5,7 @@ Built only on free plans, with 10 tools working together:
 
 **Make · Apollo · Hunter · Groq · Supabase · HubSpot · Salesforce · Apify · Clay · MCP**
 
-Live demo: _link added at launch_
+Live demo: **https://leadpilot.autothynk.com**
 
 ---
 
@@ -38,6 +38,21 @@ Every Monday:  Apify job scrape ─► Make ─► Supabase ─► Clay research
 
 Chat:  question ─► chat function ─► Groq (Responses API) ─► MCP server ─► Supabase
 ```
+
+## What each tool does
+
+| Tool | Its job in LeadPilot |
+|---|---|
+| **Make** | The conductor. Runs both flows step by step: catches the form, calls each tool, decides where the lead goes, starts the Monday job. |
+| **Apollo** | Looks up the email and fills in job title, company, company size and industry. |
+| **Hunter** | Checks the email address can really receive mail: valid, risky or invalid. |
+| **Groq AI** | Reads everything found and gives a 0-100 fit score with a one-line reason. Also answers the chat box. |
+| **Supabase** | The database that stores every lead and hiring company, plus the small back-end (Edge Functions) behind the page. |
+| **HubSpot** | Every lead is saved as a contact, marked "lead" or "sales qualified". |
+| **Salesforce** | Only hot leads (70+) are created here, so sales only sees the best ones. |
+| **Apify** | Every Monday, collects 25 fresh job posts for growth and automation roles in India. |
+| **Clay** | Researches each hiring company and writes a short summary and a personal opening line. |
+| **MCP server** | Lets the AI read live lead data safely, so chat answers come from real records, never guesses. |
 
 ## Folder guide
 
