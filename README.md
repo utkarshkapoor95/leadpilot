@@ -1,4 +1,4 @@
-# Inbound Lead Router
+# LeadPilot: inbound lead router
 
 Type a work email and watch it get **enriched, checked, scored and routed** in seconds.
 Built only on free plans, with 10 tools working together:
@@ -69,7 +69,7 @@ No tool ever returns an email address.
 | Tool | Free plan | Guard in this project |
 |---|---|---|
 | Make | 1,000 credits/month, 2 active scenarios | Exactly 2 scenarios; limits checked before Make runs |
-| Apollo | Free enrichment credits | 3 new leads/day, 45/month; repeat emails reuse saved result |
+| Apollo | 75 enrichment credits a month (free plan) | 3 new leads/day, 45/month; repeat emails reuse saved result |
 | Hunter | Monthly free verifications | Same limit |
 | Groq | Free tier rate limits | 40 chat questions/day |
 | Supabase | Free project + Edge Functions | Small tables |

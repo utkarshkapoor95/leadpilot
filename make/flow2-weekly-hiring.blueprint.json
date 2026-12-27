@@ -1,0 +1,105 @@
+{
+  "name": "Lead Router - Flow 2 (weekly hiring list)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "apify:runActorNew",
+      "version": 1,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "actor_search_type": "store",
+        "runSync": true,
+        "timeout": 300,
+        "memory": 1024
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Apify: find companies hiring"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "apify:fetchDatasetItems",
+      "version": 1,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "datasetId": "{{1.data.defaultDatasetId}}",
+        "type": "clean",
+        "format": "json",
+        "limit": 25,
+        "offset": 0
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "Apify: get the jobs"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "supabase:createARow",
+      "version": 1,
+      "parameters": {
+        "__IMTCONN__": 14345282
+      },
+      "mapper": {
+        "table": "hiring_companies",
+        "company": "{{2.companyName}}",
+        "company_domain": "{{first(split(replace(replace(replace(2.companyWebsite; \"https://\"; \"\"); \"http://\"; \"\"); \"www.\"; \"\"); \"/\"))}}",
+        "job_title": "{{2.jobTitle}}",
+        "job_url": "{{2.jobUrl}}",
+        "location": "{{2.location}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "Supabase: save hiring company"
+        }
+      },
+      "onerror": [
+        {
+          "id": 30,
+          "module": "builtin:Ignore",
+          "version": 1,
+          "parameters": {},
+          "mapper": null,
+          "metadata": {
+            "designer": {
+              "x": 600,
+              "y": 300
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false,
+      "freshVariables": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "eu1.make.com"
+  }
+}
