@@ -62,3 +62,12 @@ alter table public.chat_log         enable row level security;
 -- Grant the server-side role (used by Make and the Edge Functions) what it needs.
 grant usage on schema public to service_role;
 grant select, insert, update on public.leads, public.hiring_companies, public.chat_log to service_role;
+
+-- Every live-form run sent to Make, saved or not. The daily/monthly demo limit counts these.
+create table if not exists public.form_attempts (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  email_domain text
+);
+alter table public.form_attempts enable row level security;
+grant select, insert on public.form_attempts to service_role;

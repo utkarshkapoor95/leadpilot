@@ -290,12 +290,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
           <thead><tr><th>Tool</th><th>Free plan</th><th>How this project stays inside it</th></tr></thead>
           <tbody>
             <tr><td>Make</td><td>1,000 credits a month, 2 active scenarios</td><td>Exactly 2 scenarios. Limits and duplicates are stopped before Make runs.</td></tr>
-            <tr><td>Apollo</td><td>Free credits for enrichment</td><td>A few new leads a day, 45 a month. Same email twice reuses the saved result.</td></tr>
+            <tr><td>Apollo</td><td>75 enrichment credits a month</td><td>3 new leads a day, 45 a month. Same email twice reuses the saved result.</td></tr>
             <tr><td>Hunter</td><td>Monthly free verifications</td><td>Same daily limit as Apollo.</td></tr>
             <tr><td>Groq</td><td>Free tier with rate limits</td><td>Chat capped per day. Short answers.</td></tr>
             <tr><td>Supabase</td><td>Free project, Edge Functions included</td><td>Small tables. Tables are locked; only server code reads them.</td></tr>
             <tr><td>Apify</td><td>$5 free usage a month</td><td>One small scrape a week.</td></tr>
-            <tr><td>Clay</td><td>Free plan, no API</td><td>Clay runs once a week by hand; results load into Supabase.</td></tr>
+            <tr><td>Clay</td><td>Free plan (no API after the trial)</td><td>Clay runs once a week on about 10 rows; results load into Supabase.</td></tr>
             <tr><td>HubSpot / Salesforce</td><td>Free CRM / Developer Edition</td><td>Test accounts only.</td></tr>
           </tbody>
         </table>
@@ -394,7 +394,7 @@ $("#leadForm").addEventListener("submit", async (ev) => {
     const r = await fetch(`${CONFIG.FUNCTIONS_URL}/submit`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: f.name.value, email: f.email.value, website: f.website.value }),
+      body: JSON.stringify({ name: f.elements.namedItem("name").value, email: f.elements.namedItem("email").value, website: f.elements.namedItem("website").value }),
     });
     const d = await r.json();
     clearInterval(ticker);

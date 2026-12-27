@@ -34,8 +34,9 @@ function db(path: string, init: RequestInit = {}) {
   return fetch(`${url}/rest/v1/${path}`, { ...init, headers });
 }
 
+// Counts every run sent to Make (saved or not), so a failed run still uses up the daily limit.
 async function countSince(iso: string): Promise<number> {
-  const r = await db(`leads?select=id&source=eq.live_form&created_at=gte.${encodeURIComponent(iso)}`, {
+  const r = await db(`form_attempts?select=id&created_at=gte.${encodeURIComponent(iso)}`, {
     method: "HEAD",
     headers: { Prefer: "count=exact" },
   });
@@ -80,6 +81,10 @@ Deno.serve(async (req) => {
 
   const hook = Deno.env.get("MAKE_WEBHOOK_URL");
   if (!hook) return json({ error: "Demo is not switched on yet." }, 503);
+
+  // Record the attempt before any credit is spent. If it can't be recorded, stop (fail safe).
+  const logged = await db("form_attempts", { method: "POST", body: JSON.stringify({ email_domain: email.split("@")[1] }) });
+  if (!logged.ok) return json({ ok: false, error: "The demo is busy. Please try again in a minute." }, 503);
 
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 45000);
