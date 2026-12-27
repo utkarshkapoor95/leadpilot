@@ -43,7 +43,7 @@ async function countSince(iso: string): Promise<number> {
   return Number(range.split("/")[1] ?? 0) || 0;
 }
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
+const EMAIL_RE = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -94,7 +94,10 @@ Deno.serve(async (req) => {
     let data: unknown;
     try { data = JSON.parse(text); } catch { data = { raw: text }; }
     if (!r.ok) return json({ ok: false, error: "The router hit an error. Please try again later.", detail: data }, 502);
-    return json({ ok: true, cached: false, lead: data });
+    // Make saved the full row in Supabase; read it back so the page gets every field.
+    const saved = await db(`leads?select=*&email=eq.${encodeURIComponent(email)}&order=created_at.desc&limit=1`);
+    const rows = saved.ok ? await saved.json() : [];
+    return json({ ok: true, cached: false, lead: rows[0] ?? data });
   } catch (_e) {
     return json({ ok: false, error: "The router took too long. Refresh in a minute to see the result." }, 504);
   } finally {

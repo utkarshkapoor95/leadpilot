@@ -1,0 +1,306 @@
+{
+  "name": "Lead Router - Flow 1 (live form)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": {
+        "hook": null,
+        "maxResults": 1
+      },
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Lead form"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "apollo:makeApiCall",
+      "version": 1,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "url": "/v1/people/match",
+        "method": "POST",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "qs": [],
+        "body": "{\"email\": \"{{lower(1.email)}}\", \"reveal_personal_emails\": false}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "Apollo: enrich person"
+        }
+      },
+      "onerror": [
+        {
+          "id": 20,
+          "module": "builtin:Resume",
+          "version": 1,
+          "parameters": {},
+          "mapper": {
+            "body": "{}",
+            "statusCode": 200
+          },
+          "metadata": {
+            "designer": {
+              "x": 300,
+              "y": 300
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "module": "hunter:verifyEmail",
+      "version": 1,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "email": "{{lower(1.email)}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "Hunter: verify email"
+        }
+      },
+      "onerror": [
+        {
+          "id": 30,
+          "module": "builtin:Resume",
+          "version": 1,
+          "parameters": {},
+          "mapper": {
+            "status": "unknown"
+          },
+          "metadata": {
+            "designer": {
+              "x": 600,
+              "y": 300
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "module": "groq:createJSONChatCompletion",
+      "version": 1,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "model": "openai/gpt-oss-20b",
+        "systemPrompt": "You score inbound B2B leads. Reply with JSON only, like {\"score\": 72, \"reason\": \"one short sentence\"}. score is a whole number 0-100. 70+ means a decision maker in marketing, growth or revenue at a 20-2000 person company with a valid work email. Personal emails, invalid emails, students, interns or no Apollo match score under 40. reason is under 20 words, plain English.",
+        "userMessage": "Score this inbound lead for a B2B marketing-automation SaaS (ideal buyer: marketing, growth or revenue leaders at companies with 20-2000 people).\nName: {{1.name}}\nEmail: {{1.email}}\nEmail check: {{3.status}} (score {{3.score}}, webmail {{3.webmail}})\nTitle: {{2.body.person.title}}\nSeniority: {{2.body.person.seniority}}\nCompany: {{2.body.person.organization.name}}\nCompany size: {{2.body.person.organization.estimated_num_employees}}\nIndustry: {{2.body.person.organization.industry}}\nCountry: {{2.body.person.country}}\nFound in Apollo: {{if(2.body.person.id; \"yes\"; \"no\")}}",
+        "max_tokens": 1000
+      },
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 0,
+          "name": "Groq: score fit 0-100"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "module": "hubspotcrm:upsertAContact",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "_method": "compact",
+        "swapPrimaryEmail": false,
+        "properties": [
+          {
+            "key": "email",
+            "value": "{{lower(1.email)}}"
+          },
+          {
+            "key": "firstname",
+            "value": "{{first(split(1.name; \" \"))}}"
+          },
+          {
+            "key": "lastname",
+            "value": "{{if(length(split(1.name; \" \")) > 1; last(split(1.name; \" \")); \"\")}}"
+          },
+          {
+            "key": "jobtitle",
+            "value": "{{2.body.person.title}}"
+          },
+          {
+            "key": "company",
+            "value": "{{2.body.person.organization.name}}"
+          },
+          {
+            "key": "lifecyclestage",
+            "value": "{{if(4.result.score >= 70; \"salesqualifiedlead\"; \"lead\")}}"
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 1200,
+          "y": 0,
+          "name": "HubSpot: every lead"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "mapper": null,
+      "metadata": {
+        "designer": {
+          "x": 1500,
+          "y": 0
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 7,
+              "module": "salesforce:createAResponsibleRecordV4",
+              "version": 4,
+              "parameters": {
+                "__IMTCONN__": null
+              },
+              "filter": {
+                "name": "Hot lead (70+)",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{4.result.score}}",
+                      "o": "number:greaterorequal",
+                      "b": "70"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "sObject": "Lead",
+                "FirstName": "{{first(split(1.name; \" \"))}}",
+                "LastName": "{{last(split(1.name; \" \"))}}",
+                "Email": "{{lower(1.email)}}",
+                "Company": "{{ifempty(2.body.person.organization.name; \"Unknown\")}}",
+                "Title": "{{2.body.person.title}}",
+                "LeadSource": "Web",
+                "Rating": "Hot",
+                "Description": "Fit score {{4.result.score}}: {{4.result.reason}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1800,
+                  "y": -150,
+                  "name": "Salesforce: hot leads only"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 8,
+              "module": "supabase:createARow",
+              "version": 1,
+              "parameters": {
+                "__IMTCONN__": 14345282
+              },
+              "mapper": {
+                "table": "leads",
+                "full_name": "{{1.name}}",
+                "email": "{{lower(1.email)}}",
+                "email_domain": "{{last(split(lower(1.email); \"@\"))}}",
+                "title": "{{2.body.person.title}}",
+                "seniority": "{{2.body.person.seniority}}",
+                "company": "{{2.body.person.organization.name}}",
+                "company_size": "{{2.body.person.organization.estimated_num_employees}}",
+                "industry": "{{2.body.person.organization.industry}}",
+                "country": "{{2.body.person.country}}",
+                "linkedin_url": "{{2.body.person.linkedin_url}}",
+                "apollo_matched": "{{if(2.body.person.id; true; false)}}",
+                "email_status": "{{3.status}}",
+                "email_score": "{{3.score}}",
+                "fit_score": "{{ifempty(4.result.score; 0)}}",
+                "score_reason": "{{4.result.reason}}",
+                "route": "{{if(4.result.score >= 70; \"HubSpot + Salesforce\"; \"HubSpot\")}}",
+                "hubspot_id": "{{5.id}}",
+                "source": "live_form"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1800,
+                  "y": 150,
+                  "name": "Supabase: save lead"
+                }
+              }
+            },
+            {
+              "id": 9,
+              "module": "gateway:WebhookRespond",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "status": "200",
+                "body": "{\"ok\": true, \"fit_score\": {{ifempty(4.result.score; 0)}}}",
+                "headers": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 2100,
+                  "y": 150,
+                  "name": "Reply to the page"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false,
+      "freshVariables": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "eu1.make.com"
+  }
+}

@@ -37,7 +37,7 @@ function db(path: string, init: RequestInit = {}) {
 const INSTRUCTIONS = `You are the assistant inside a demo "Inbound Lead Router".
 Always use the lead_router tools to answer questions about leads, scores, routing or hiring companies. Never invent leads.
 Fit scores run 0-100; 70+ is hot and goes to Salesforce as well as HubSpot.
-Answer in at most 6 short lines. Use a short list when you show leads: name, title, company, score.
+Answer in plain text only (no markdown, no bold, no headings), at most 6 short lines. Use a short list when you show leads: name, title, company, score.
 Never reveal emails. If a question has nothing to do with the leads, say you only answer questions about this pipeline.`;
 
 type OutItem = { type: string; name?: string; content?: { type: string; text?: string }[] };
@@ -99,7 +99,7 @@ Deno.serve(async (req) => {
   }
 
   const { answer, tools } = readGroq(await r.json());
-  const final = answer || "I couldn't get an answer this time. Please try again.";
+  const final = (answer || "I couldn't get an answer this time. Please try again.").replace(/\*\*|__|^#+ /gm, "");
   await db("chat_log", { method: "POST", body: JSON.stringify({ question, answer: final, tools_used: tools.join(", ") }) });
   return json({ ok: true, answer: final, tools_used: tools });
 });
