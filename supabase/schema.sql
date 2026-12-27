@@ -57,3 +57,8 @@ create table if not exists public.chat_log (
 alter table public.leads            enable row level security;
 alter table public.hiring_companies enable row level security;
 alter table public.chat_log         enable row level security;
+
+-- New Supabase projects don't give API roles access to new tables by default.
+-- Grant the server-side role (used by Make and the Edge Functions) what it needs.
+grant usage on schema public to service_role;
+grant select, insert, update on public.leads, public.hiring_companies, public.chat_log to service_role;

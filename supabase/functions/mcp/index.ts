@@ -5,9 +5,22 @@ const SERVER = { name: "lead-router-mcp", version: "1.0.0" };
 
 type Lead = Record<string, unknown>;
 
+function serviceKey(): string {
+  const k = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (k) return k;
+  const s = Deno.env.get("SUPABASE_SECRET_KEYS");
+  if (s) {
+    try {
+      const o = JSON.parse(s);
+      return o.default ?? Object.values(o)[0] ?? "";
+    } catch { /* not JSON */ }
+  }
+  return "";
+}
+
 function db(path: string): Promise<Lead[]> {
   const url = Deno.env.get("SUPABASE_URL")!;
-  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const key = serviceKey();
   const headers: Record<string, string> = { apikey: key };
   if (key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`;
   return fetch(`${url}/rest/v1/${path}`, { headers }).then((r) => (r.ok ? r.json() : []));

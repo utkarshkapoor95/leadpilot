@@ -13,9 +13,22 @@ function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 }
 
+function serviceKey(): string {
+  const k = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (k) return k;
+  const s = Deno.env.get("SUPABASE_SECRET_KEYS");
+  if (s) {
+    try {
+      const o = JSON.parse(s);
+      return o.default ?? Object.values(o)[0] ?? "";
+    } catch { /* not JSON */ }
+  }
+  return "";
+}
+
 function db(path: string, init: RequestInit = {}) {
   const url = Deno.env.get("SUPABASE_URL")!;
-  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const key = serviceKey();
   const headers: Record<string, string> = { apikey: key, "Content-Type": "application/json", ...(init.headers as Record<string, string> ?? {}) };
   if (key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`;
   return fetch(`${url}/rest/v1/${path}`, { ...init, headers });
