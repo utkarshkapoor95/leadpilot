@@ -200,7 +200,7 @@
               "mapper": {
                 "sObject": "Lead",
                 "FirstName": "{{first(split(1.name; \" \"))}}",
-                "LastName": "{{last(split(1.name; \" \"))}}",
+                "LastName": "{{ifempty(last(split(1.name; \" \")); \"Unknown\")}}",
                 "Email": "{{lower(1.email)}}",
                 "Company": "{{ifempty(2.body.person.organization.name; \"Unknown\")}}",
                 "Title": "{{2.body.person.title}}",
@@ -214,7 +214,20 @@
                   "y": -150,
                   "name": "Salesforce: hot leads only"
                 }
-              }
+              },
+              "onerror": [
+                {
+                  "id": 31,
+                  "module": "builtin:Ignore",
+                  "version": 1,
+                  "metadata": {
+                    "designer": {
+                      "x": 1500,
+                      "y": -150
+                    }
+                  }
+                }
+              ]
             }
           ]
         },

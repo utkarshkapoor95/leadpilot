@@ -11,7 +11,7 @@
       "mapper": {
         "actor_search_type": "store",
         "runSync": true,
-        "timeout": 300,
+        "timeout": 240,
         "memory": 1024
       },
       "metadata": {
