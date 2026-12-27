@@ -102,7 +102,9 @@ Deno.serve(async (req) => {
     // Make saved the full row in Supabase; read it back so the page gets every field.
     const saved = await db(`leads?select=*&email=eq.${encodeURIComponent(email)}&order=created_at.desc&limit=1`);
     const rows = saved.ok ? await saved.json() : [];
-    return json({ ok: true, cached: false, lead: rows[0] ?? data });
+    // No saved row means a step in Make failed before the save: say so instead of showing an empty result.
+    if (!rows[0]) return json({ ok: false, error: "The router hit an error. Please try again later." }, 502);
+    return json({ ok: true, cached: false, lead: rows[0] });
   } catch (_e) {
     return json({ ok: false, error: "The router took too long. Refresh in a minute to see the result." }, 504);
   } finally {
