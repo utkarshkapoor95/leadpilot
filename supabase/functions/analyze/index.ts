@@ -107,13 +107,12 @@ const SYSTEM = `You help a small business find customers. Read what you are give
 {"business_name": "short name", "summary": "two plain sentences on what they sell and to whom", "location": "City, Country or empty",
  "customers": [{"label": "short customer type", "why": "one plain sentence on why they would buy", "mode": "b2c or b2b",
    "search": "2-4 word Google Maps search for this kind of place, for b2c", "titles": "2-3 job titles, comma separated, for b2b"}]}
-Give exactly 4 customers. Tag each one with the right mode:
+Give exactly 6 customers: 3 with mode "b2c" and 3 with mode "b2b", best first in each group. Tag each one with the right mode:
 - mode "b2c" ONLY for a kind of local business or place that shows up on Google Maps. The label names the place, not a person's job,
   like "Wedding planners", "Gyms", "Clothing stores", "Housing societies", "Dental clinics". Fill "search" with what to type into Google Maps.
 - mode "b2b" for a role or job title inside a company, found by job title, like "Marketing managers", "Head of marketing",
   "HR managers", "Retail store managers", "Office managers", "Founders of SaaS startups". Fill "titles" with 2-3 real job titles.
 A label that is a job title or role (manager, head, director, officer, executive, founder, owner of a company) is always "b2b".
-Pick the mix that fits this business: a business that sells to local shops and venues gets mostly b2c, one that sells to companies gets mostly b2b.
 Base everything on this business only. Plain English, no hype.`;
 
 Deno.serve(async (req) => {
@@ -153,7 +152,7 @@ Deno.serve(async (req) => {
   try {
     const out = await groqJSON(SYSTEM, user, 1800);
     const ROLE = /\b(manager|managers|head|heads|director|directors|officer|officers|executive|executives|vp|chief|ceo|cto|cmo|cfo|coo|founder|founders|co-founder|recruiter|recruiters|marketer|marketers|lead|leads|administrator|administrators|coordinator|coordinators|specialist|specialists|consultant|consultants|engineer|engineers|hr)\b/i;
-    const customers = (Array.isArray(out.customers) ? out.customers : []).slice(0, 5).map((c: Record<string, unknown>) => {
+    const all = (Array.isArray(out.customers) ? out.customers : []).slice(0, 8).map((c: Record<string, unknown>) => {
       const label = clean(c.label, 60);
       const mode = c.mode === "b2b" || ROLE.test(label) ? "b2b" : "b2c";
       return {
@@ -164,6 +163,10 @@ Deno.serve(async (req) => {
         titles: clean(c.titles, 120) || (mode === "b2b" ? label : ""),
       };
     }).filter((c) => c.label);
+    // Always show exactly 2 B2C (Apify) and 2 B2B (Apollo) customer types.
+    const b2c = all.filter((c) => c.mode === "b2c").slice(0, 2);
+    const b2b = all.filter((c) => c.mode === "b2b").slice(0, 2);
+    const customers = [...b2c, ...b2b];
     return json({
       ok: true,
       read_website: Boolean(siteText),
