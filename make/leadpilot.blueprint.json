@@ -277,9 +277,9 @@
        },
        "mapper": {
         "model": "openai/gpt-oss-20b",
-        "systemPrompt": "You score sales leads for a business. Reply with JSON only, in this shape: {\"leads\": [{\"n\": 1, \"score\": 72, \"reason\": \"under 15 words\", \"email\": \"draft email\"}]}. Give exactly one entry per lead, in the same order and the same count as the list you get. score is a whole number 0-100: how likely this lead is to buy from the business, judged from the lead's type, place, rating, website and whether it has a working email. reason is plain English, under 15 words. email is a short first message from the business owner to this lead: 3 sentences, under 60 words, friendly, specific to the lead, signed [Your name]. No markdown.",
+        "systemPrompt": "You score sales leads for a business. Reply with JSON only, in this shape: {\"leads\": [{\"n\": 1, \"score\": 72, \"reason\": \"under 15 words\", \"email\": \"full draft email\"}]}. Give exactly one entry per lead, in the same order and the same count as the list you get. score is a whole number 0-100: how likely this lead is to buy from the business, judged from the lead's type, place, rating, website and whether it has a working email. reason is plain English, under 15 words. email is a complete first email from the business owner to this lead, ready to copy and send. Format it exactly as: Subject: <short specific subject> then a blank line, then: a greeting using the lead's name (or \"Hi team\" for a business), one sentence on why you are writing to them that uses their details, two sentences on what the business offers that fits them, one clear ask (a short call or a visit) and a sign-off of \"Best regards,\" then \"[Your name]\" then the business name on separate lines. Use line breaks between parts. 70 to 110 words, friendly, plain words, no dashes, no markdown, no made-up facts or prices.",
         "userMessage": "The business: {{1.business_name}}. {{1.business_summary}}\nThe customers they want: {{1.customer}} in {{1.location}}.\n\nLeads, one per line:\n{{join(map(14.array; \"line\"); newline)}}",
-        "max_tokens": 6000
+        "max_tokens": 7000
        },
        "metadata": {
         "designer": {
@@ -730,9 +730,9 @@
        },
        "mapper": {
         "model": "openai/gpt-oss-20b",
-        "systemPrompt": "You score sales leads for a business. Reply with JSON only, in this shape: {\"leads\": [{\"n\": 1, \"score\": 72, \"reason\": \"under 15 words\", \"email\": \"draft email\"}]}. Give exactly one entry per lead, in the same order and the same count as the list you get. score is a whole number 0-100: how likely this lead is to buy from the business, judged from the lead's type, place, rating, website and whether it has a working email. reason is plain English, under 15 words. email is a short first message from the business owner to this lead: 3 sentences, under 60 words, friendly, specific to the lead, signed [Your name]. No markdown.",
+        "systemPrompt": "You score sales leads for a business. Reply with JSON only, in this shape: {\"leads\": [{\"n\": 1, \"score\": 72, \"reason\": \"under 15 words\", \"email\": \"full draft email\"}]}. Give exactly one entry per lead, in the same order and the same count as the list you get. score is a whole number 0-100: how likely this lead is to buy from the business, judged from the lead's type, place, rating, website and whether it has a working email. reason is plain English, under 15 words. email is a complete first email from the business owner to this lead, ready to copy and send. Format it exactly as: Subject: <short specific subject> then a blank line, then: a greeting using the lead's name (or \"Hi team\" for a business), one sentence on why you are writing to them that uses their details, two sentences on what the business offers that fits them, one clear ask (a short call or a visit) and a sign-off of \"Best regards,\" then \"[Your name]\" then the business name on separate lines. Use line breaks between parts. 70 to 110 words, friendly, plain words, no dashes, no markdown, no made-up facts or prices.",
         "userMessage": "The business: {{1.business_name}}. {{1.business_summary}}\nThe customers they want: {{1.customer}} in {{1.location}}.\n\nLeads, one per line:\n{{join(map(35.array; \"line\"); newline)}}",
-        "max_tokens": 6000
+        "max_tokens": 7000
        },
        "metadata": {
         "designer": {
