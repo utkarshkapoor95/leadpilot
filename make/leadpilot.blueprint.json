@@ -1,908 +1,945 @@
 {
-  "name": "LeadPilot - find, check, score and route leads",
-  "flow": [
+ "name": "LeadPilot - find, check, score and route leads",
+ "flow": [
+  {
+   "id": 1,
+   "module": "gateway:CustomWebHook",
+   "version": 1,
+   "parameters": {
+    "hook": null,
+    "maxResults": 1
+   },
+   "mapper": {},
+   "metadata": {
+    "designer": {
+     "x": 0,
+     "y": 0
+    }
+   }
+  },
+  {
+   "id": 2,
+   "module": "http:MakeRequest",
+   "version": 4,
+   "parameters": {
+    "authenticationType": "noAuth"
+   },
+   "mapper": {
+    "url": "https://uojopcqsnseifdgaudpe.supabase.co/functions/v1/progress",
+    "method": "post",
+    "contentType": "json",
+    "inputMethod": "jsonString",
+    "jsonStringBodyContent": "{\"run_id\": \"{{1.run_id}}\", \"step\": \"finding\"}",
+    "parseResponse": false,
+    "stopOnHttpError": false,
+    "allowRedirects": true,
+    "shareCookies": false,
+    "requestCompressedContent": true
+   },
+   "metadata": {
+    "designer": {
+     "x": 300,
+     "y": 0
+    }
+   }
+  },
+  {
+   "id": 3,
+   "module": "builtin:BasicRouter",
+   "version": 1,
+   "mapper": null,
+   "metadata": {
+    "designer": {
+     "x": 600,
+     "y": 0
+    }
+   },
+   "routes": [
     {
-      "id": 1,
-      "module": "gateway:CustomWebHook",
-      "version": 1,
-      "parameters": {
-        "hook": null,
-        "maxResults": 1
-      },
-      "mapper": {},
-      "metadata": {
-        "designer": {
-          "x": 0,
-          "y": 0
+     "flow": [
+      {
+       "id": 10,
+       "module": "apify:runActorNew",
+       "version": 1,
+       "parameters": {
+        "__IMTCONN__": 14346391
+       },
+       "filter": {
+        "name": "B2C (local places)",
+        "conditions": [
+         [
+          {
+           "a": "{{1.mode}}",
+           "b": "b2c",
+           "o": "text:equal"
+          }
+         ]
+        ]
+       },
+       "mapper": {
+        "actor_search_type": "store",
+        "actorId": "nwua9Gu5YrADL7ZDj",
+        "runSync": true,
+        "timeout": 240,
+        "memory": 1024,
+        "maxTotalChargeUsd": 0.5,
+        "inputBodynwua9Gu5YrADL7ZDj": "{{1.apify_input}}"
+       },
+       "onerror": [
+        {
+         "id": 110,
+         "module": "http:MakeRequest",
+         "version": 4,
+         "parameters": {
+          "authenticationType": "noAuth"
+         },
+         "mapper": {
+          "url": "https://uojopcqsnseifdgaudpe.supabase.co/functions/v1/progress",
+          "method": "post",
+          "contentType": "json",
+          "inputMethod": "jsonString",
+          "jsonStringBodyContent": "{\"run_id\": \"{{1.run_id}}\", \"step\": \"failed\", \"message\": \"Google Maps search did not finish\"}",
+          "parseResponse": false,
+          "stopOnHttpError": false,
+          "allowRedirects": true,
+          "shareCookies": false,
+          "requestCompressedContent": true
+         },
+         "metadata": {
+          "designer": {
+           "x": 900,
+           "y": 0
+          }
+         }
+        },
+        {
+         "id": 111,
+         "module": "builtin:Commit",
+         "version": 1,
+         "metadata": {
+          "designer": {
+           "x": 900,
+           "y": 600
+          }
+         }
         }
-      }
-    },
-    {
-      "id": 2,
-      "module": "http:MakeRequest",
-      "version": 4,
-      "parameters": {
-        "authenticationType": "noAuth"
+       ],
+       "metadata": {
+        "designer": {
+         "x": 1200,
+         "y": -150
+        }
+       }
       },
-      "mapper": {
+      {
+       "id": 11,
+       "module": "http:MakeRequest",
+       "version": 4,
+       "parameters": {
+        "authenticationType": "noAuth"
+       },
+       "mapper": {
         "url": "https://uojopcqsnseifdgaudpe.supabase.co/functions/v1/progress",
         "method": "post",
         "contentType": "json",
         "inputMethod": "jsonString",
-        "jsonStringBodyContent": "{\"run_id\": \"{{1.run_id}}\", \"step\": \"finding\"}",
+        "jsonStringBodyContent": "{\"run_id\": \"{{1.run_id}}\", \"step\": \"checking\"}",
         "parseResponse": false,
-        "stopOnHttpError": false
-      },
-      "metadata": {
+        "stopOnHttpError": false,
+        "allowRedirects": true,
+        "shareCookies": false,
+        "requestCompressedContent": true
+       },
+       "metadata": {
         "designer": {
-          "x": 300,
-          "y": 0
+         "x": 1500,
+         "y": -150
         }
+       }
+      },
+      {
+       "id": 12,
+       "module": "apify:fetchDatasetItems",
+       "version": 1,
+       "parameters": {
+        "__IMTCONN__": 14346391
+       },
+       "mapper": {
+        "datasetId": "{{ifempty(10.defaultDatasetId; 10.data.defaultDatasetId)}}",
+        "type": "clean",
+        "format": "json",
+        "limit": "{{1.count}}",
+        "offset": 0
+       },
+       "metadata": {
+        "designer": {
+         "x": 1800,
+         "y": -150
+        }
+       }
+      },
+      {
+       "id": 13,
+       "module": "hunter:verifyEmail",
+       "version": 1,
+       "parameters": {
+        "__IMTCONN__": 14346139
+       },
+       "mapper": {
+        "email": "{{first(12.emails)}}"
+       },
+       "onerror": [
+        {
+         "id": 113,
+         "module": "builtin:Resume",
+         "version": 1,
+         "parameters": {},
+         "mapper": {
+          "status": "no email",
+          "score": 0
+         },
+         "metadata": {
+          "designer": {
+           "x": 1800,
+           "y": 300
+          }
+         }
+        }
+       ],
+       "metadata": {
+        "designer": {
+         "x": 2100,
+         "y": -150
+        }
+       }
+      },
+      {
+       "id": 14,
+       "module": "builtin:BasicAggregator",
+       "version": 1,
+       "parameters": {
+        "feeder": 12
+       },
+       "mapper": {
+        "name": "{{12.title}}",
+        "first_name": "",
+        "last_name": "",
+        "title": "{{12.categoryName}}",
+        "company": "{{12.title}}",
+        "email": "{{first(12.emails)}}",
+        "email_status": "{{13.status}}",
+        "phone": "{{12.phone}}",
+        "website": "{{12.website}}",
+        "address": "{{12.address}}",
+        "rating": "{{12.totalScore}}",
+        "linkedin_url": "",
+        "line": "{{12.title}} | {{12.categoryName}} | {{12.address}} | rating {{ifempty(12.totalScore; \"none\")}} | website {{ifempty(12.website; \"none\")}} | email {{ifempty(first(12.emails); \"none\")}} ({{13.status}})"
+       },
+       "metadata": {
+        "designer": {
+         "x": 2400,
+         "y": -150
+        }
+       }
+      },
+      {
+       "id": 15,
+       "module": "http:MakeRequest",
+       "version": 4,
+       "parameters": {
+        "authenticationType": "noAuth"
+       },
+       "mapper": {
+        "url": "https://uojopcqsnseifdgaudpe.supabase.co/functions/v1/progress",
+        "method": "post",
+        "contentType": "json",
+        "inputMethod": "jsonString",
+        "jsonStringBodyContent": "{\"run_id\": \"{{1.run_id}}\", \"step\": \"scoring\", \"found\": {{length(14.array)}}}",
+        "parseResponse": false,
+        "stopOnHttpError": false,
+        "allowRedirects": true,
+        "shareCookies": false,
+        "requestCompressedContent": true
+       },
+       "metadata": {
+        "designer": {
+         "x": 2700,
+         "y": -150
+        }
+       }
+      },
+      {
+       "id": 16,
+       "module": "groq:createJSONChatCompletion",
+       "version": 1,
+       "parameters": {
+        "__IMTCONN__": 14346205
+       },
+       "mapper": {
+        "model": "openai/gpt-oss-20b",
+        "systemPrompt": "You score sales leads for a business. Reply with JSON only, in this shape: {\"leads\": [{\"n\": 1, \"score\": 72, \"reason\": \"under 15 words\", \"email\": \"draft email\"}]}. Give exactly one entry per lead, in the same order and the same count as the list you get. score is a whole number 0-100: how likely this lead is to buy from the business, judged from the lead's type, place, rating, website and whether it has a working email. reason is plain English, under 15 words. email is a short first message from the business owner to this lead: 3 sentences, under 60 words, friendly, specific to the lead, signed [Your name]. No markdown.",
+        "userMessage": "The business: {{1.business_name}}. {{1.business_summary}}\nThe customers they want: {{1.customer}} in {{1.location}}.\n\nLeads, one per line:\n{{join(map(14.array; \"line\"); newline)}}",
+        "max_tokens": 6000
+       },
+       "metadata": {
+        "designer": {
+         "x": 3000,
+         "y": -150
+        }
+       }
+      },
+      {
+       "id": 17,
+       "module": "http:MakeRequest",
+       "version": 4,
+       "parameters": {
+        "authenticationType": "noAuth"
+       },
+       "mapper": {
+        "url": "https://uojopcqsnseifdgaudpe.supabase.co/functions/v1/progress",
+        "method": "post",
+        "contentType": "json",
+        "inputMethod": "jsonString",
+        "jsonStringBodyContent": "{\"run_id\": \"{{1.run_id}}\", \"step\": \"saving\"}",
+        "parseResponse": false,
+        "stopOnHttpError": false,
+        "allowRedirects": true,
+        "shareCookies": false,
+        "requestCompressedContent": true
+       },
+       "metadata": {
+        "designer": {
+         "x": 3300,
+         "y": -150
+        }
+       }
+      },
+      {
+       "id": 18,
+       "module": "builtin:BasicFeeder",
+       "version": 1,
+       "parameters": {},
+       "mapper": {
+        "array": "{{14.array}}"
+       },
+       "metadata": {
+        "designer": {
+         "x": 3600,
+         "y": -150
+        }
+       }
+      },
+      {
+       "id": 19,
+       "module": "salesforce:createAResponsibleRecordV4",
+       "version": 4,
+       "parameters": {
+        "__IMTCONN__": 14346559
+       },
+       "mapper": {
+        "sObject": "Lead",
+        "fields": {
+         "FirstName": "{{18.first_name}}",
+         "LastName": "{{substring(ifempty(18.last_name; 18.name); 0; 80)}}",
+         "Company": "{{substring(ifempty(18.company; 18.name); 0; 255)}}",
+         "Title": "{{substring(18.title; 0; 128)}}",
+         "Email": "{{if(18.email_status = \"invalid\"; \"\"; 18.email)}}",
+         "Phone": "{{18.phone}}",
+         "Website": "{{18.website}}",
+         "LeadSource": "LeadPilot",
+         "Rating": "{{if(get(get(16.result.leads; 18.`__IMTINDEX__`); \"score\") >= 70; \"Hot\"; if(get(get(16.result.leads; 18.`__IMTINDEX__`); \"score\") >= 40; \"Warm\"; \"Cold\"))}}",
+         "Description": "LeadPilot score {{get(get(16.result.leads; 18.`__IMTINDEX__`); \"score\")}}: {{get(get(16.result.leads; 18.`__IMTINDEX__`); \"reason\")}}"
+        }
+       },
+       "onerror": [
+        {
+         "id": 119,
+         "module": "builtin:Resume",
+         "version": 1,
+         "parameters": {},
+         "mapper": {
+          "id": ""
+         },
+         "metadata": {
+          "designer": {
+           "x": 3600,
+           "y": 300
+          }
+         }
+        }
+       ],
+       "metadata": {
+        "designer": {
+         "x": 3900,
+         "y": -150
+        }
+       }
+      },
+      {
+       "id": 20,
+       "module": "supabase:createARow",
+       "version": 1,
+       "parameters": {
+        "__IMTCONN__": 14345282
+       },
+       "mapper": {
+        "table": "found_leads",
+        "run_id": "{{1.run_id}}",
+        "position": "{{18.`__IMTINDEX__`}}",
+        "source": "apify",
+        "name": "{{18.name}}",
+        "title": "{{18.title}}",
+        "company": "{{18.company}}",
+        "email": "{{18.email}}",
+        "email_status": "{{18.email_status}}",
+        "phone": "{{18.phone}}",
+        "website": "{{18.website}}",
+        "address": "{{18.address}}",
+        "rating": "{{18.rating}}",
+        "linkedin_url": "{{18.linkedin_url}}",
+        "score": "{{get(get(16.result.leads; 18.`__IMTINDEX__`); \"score\")}}",
+        "reason": "{{get(get(16.result.leads; 18.`__IMTINDEX__`); \"reason\")}}",
+        "draft_email": "{{get(get(16.result.leads; 18.`__IMTINDEX__`); \"email\")}}",
+        "salesforce_id": "{{19.id}}"
+       },
+       "onerror": [
+        {
+         "id": 120,
+         "module": "builtin:Ignore",
+         "version": 1,
+         "metadata": {
+          "designer": {
+           "x": 3900,
+           "y": 300
+          }
+         }
+        }
+       ],
+       "metadata": {
+        "designer": {
+         "x": 4200,
+         "y": -150
+        }
+       }
+      },
+      {
+       "id": 21,
+       "module": "builtin:BasicAggregator",
+       "version": 1,
+       "parameters": {
+        "feeder": 18
+       },
+       "mapper": {
+        "saved": "{{18.`__IMTINDEX__`}}"
+       },
+       "metadata": {
+        "designer": {
+         "x": 4500,
+         "y": -150
+        }
+       }
+      },
+      {
+       "id": 22,
+       "module": "http:MakeRequest",
+       "version": 4,
+       "parameters": {
+        "authenticationType": "noAuth"
+       },
+       "mapper": {
+        "url": "https://uojopcqsnseifdgaudpe.supabase.co/functions/v1/progress",
+        "method": "post",
+        "contentType": "json",
+        "inputMethod": "jsonString",
+        "jsonStringBodyContent": "{\"run_id\": \"{{1.run_id}}\", \"step\": \"done\", \"found\": {{length(21.array)}}}",
+        "parseResponse": false,
+        "stopOnHttpError": false,
+        "allowRedirects": true,
+        "shareCookies": false,
+        "requestCompressedContent": true
+       },
+       "metadata": {
+        "designer": {
+         "x": 4800,
+         "y": -150
+        }
+       }
       }
+     ]
     },
     {
-      "id": 3,
-      "module": "builtin:BasicRouter",
-      "version": 1,
-      "mapper": null,
-      "metadata": {
-        "designer": {
-          "x": 600,
-          "y": 0
-        }
-      },
-      "routes": [
+     "flow": [
+      {
+       "id": 30,
+       "module": "apollo:makeApiCall",
+       "version": 1,
+       "parameters": {
+        "__IMTCONN__": 14345978
+       },
+       "filter": {
+        "name": "B2B (people at companies)",
+        "conditions": [
+         [
+          {
+           "a": "{{1.mode}}",
+           "b": "b2b",
+           "o": "text:equal"
+          }
+         ]
+        ]
+       },
+       "mapper": {
+        "url": "/api/v1/mixed_people/api_search",
+        "method": "POST",
+        "headers": [
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "qs": [],
+        "body": "{{1.apollo_search}}"
+       },
+       "onerror": [
         {
-          "flow": [
-            {
-              "id": 10,
-              "module": "apify:runActorNew",
-              "version": 1,
-              "parameters": {
-                "__IMTCONN__": 14346391
-              },
-              "filter": {
-                "name": "B2C (local places)",
-                "conditions": [
-                  [
-                    {
-                      "a": "{{1.mode}}",
-                      "b": "b2c",
-                      "o": "text:equal"
-                    }
-                  ]
-                ]
-              },
-              "mapper": {
-                "actor_search_type": "store",
-                "actorId": "nwua9Gu5YrADL7ZDj",
-                "runSync": true,
-                "timeout": 240,
-                "memory": 1024,
-                "input": "{{1.apify_input}}",
-                "maxTotalChargeUsd": 0.15
-              },
-              "onerror": [
-                {
-                  "id": 110,
-                  "module": "http:MakeRequest",
-                  "version": 4,
-                  "parameters": {
-                    "authenticationType": "noAuth"
-                  },
-                  "mapper": {
-                    "url": "https://uojopcqsnseifdgaudpe.supabase.co/functions/v1/progress",
-                    "method": "post",
-                    "contentType": "json",
-                    "inputMethod": "jsonString",
-                    "jsonStringBodyContent": "{\"run_id\": \"{{1.run_id}}\", \"step\": \"failed\", \"message\": \"Google Maps search did not finish\"}",
-                    "parseResponse": false,
-                    "stopOnHttpError": false
-                  },
-                  "metadata": {
-                    "designer": {
-                      "x": 900,
-                      "y": 0
-                    }
-                  }
-                },
-                {
-                  "id": 111,
-                  "module": "builtin:Commit",
-                  "version": 1,
-                  "metadata": {
-                    "designer": {
-                      "x": 900,
-                      "y": 600
-                    }
-                  }
-                }
-              ],
-              "metadata": {
-                "designer": {
-                  "x": 1200,
-                  "y": -150
-                }
-              }
-            },
-            {
-              "id": 11,
-              "module": "http:MakeRequest",
-              "version": 4,
-              "parameters": {
-                "authenticationType": "noAuth"
-              },
-              "mapper": {
-                "url": "https://uojopcqsnseifdgaudpe.supabase.co/functions/v1/progress",
-                "method": "post",
-                "contentType": "json",
-                "inputMethod": "jsonString",
-                "jsonStringBodyContent": "{\"run_id\": \"{{1.run_id}}\", \"step\": \"checking\"}",
-                "parseResponse": false,
-                "stopOnHttpError": false
-              },
-              "metadata": {
-                "designer": {
-                  "x": 1500,
-                  "y": -150
-                }
-              }
-            },
-            {
-              "id": 12,
-              "module": "apify:fetchDatasetItems",
-              "version": 1,
-              "parameters": {
-                "__IMTCONN__": 14346391
-              },
-              "mapper": {
-                "datasetId": "{{ifempty(10.defaultDatasetId; 10.data.defaultDatasetId)}}",
-                "type": "clean",
-                "format": "json",
-                "limit": "{{1.count}}",
-                "offset": 0
-              },
-              "metadata": {
-                "designer": {
-                  "x": 1800,
-                  "y": -150
-                }
-              }
-            },
-            {
-              "id": 13,
-              "module": "hunter:verifyEmail",
-              "version": 1,
-              "parameters": {
-                "__IMTCONN__": 14346139
-              },
-              "mapper": {
-                "email": "{{first(12.emails)}}"
-              },
-              "onerror": [
-                {
-                  "id": 113,
-                  "module": "builtin:Resume",
-                  "version": 1,
-                  "parameters": {},
-                  "mapper": {
-                    "status": "no email",
-                    "score": 0
-                  },
-                  "metadata": {
-                    "designer": {
-                      "x": 1800,
-                      "y": 300
-                    }
-                  }
-                }
-              ],
-              "metadata": {
-                "designer": {
-                  "x": 2100,
-                  "y": -150
-                }
-              }
-            },
-            {
-              "id": 14,
-              "module": "builtin:BasicAggregator",
-              "version": 1,
-              "parameters": {
-                "feeder": 12
-              },
-              "mapper": {
-                "name": "{{12.title}}",
-                "first_name": "",
-                "last_name": "",
-                "title": "{{12.categoryName}}",
-                "company": "{{12.title}}",
-                "email": "{{first(12.emails)}}",
-                "email_status": "{{13.status}}",
-                "phone": "{{12.phone}}",
-                "website": "{{12.website}}",
-                "address": "{{12.address}}",
-                "rating": "{{12.totalScore}}",
-                "linkedin_url": "",
-                "line": "{{12.title}} | {{12.categoryName}} | {{12.address}} | rating {{ifempty(12.totalScore; \"none\")}} | website {{ifempty(12.website; \"none\")}} | email {{ifempty(first(12.emails); \"none\")}} ({{13.status}})"
-              },
-              "metadata": {
-                "designer": {
-                  "x": 2400,
-                  "y": -150
-                }
-              }
-            },
-            {
-              "id": 15,
-              "module": "http:MakeRequest",
-              "version": 4,
-              "parameters": {
-                "authenticationType": "noAuth"
-              },
-              "mapper": {
-                "url": "https://uojopcqsnseifdgaudpe.supabase.co/functions/v1/progress",
-                "method": "post",
-                "contentType": "json",
-                "inputMethod": "jsonString",
-                "jsonStringBodyContent": "{\"run_id\": \"{{1.run_id}}\", \"step\": \"scoring\", \"found\": {{length(14.array)}}}",
-                "parseResponse": false,
-                "stopOnHttpError": false
-              },
-              "metadata": {
-                "designer": {
-                  "x": 2700,
-                  "y": -150
-                }
-              }
-            },
-            {
-              "id": 16,
-              "module": "groq:createJSONChatCompletion",
-              "version": 1,
-              "parameters": {
-                "__IMTCONN__": 14346205
-              },
-              "mapper": {
-                "model": "openai/gpt-oss-20b",
-                "systemPrompt": "You score sales leads for a business. Reply with JSON only, in this shape: {\"leads\": [{\"n\": 1, \"score\": 72, \"reason\": \"under 15 words\", \"email\": \"draft email\"}]}. Give exactly one entry per lead, in the same order and the same count as the list you get. score is a whole number 0-100: how likely this lead is to buy from the business, judged from the lead's type, place, rating, website and whether it has a working email. reason is plain English, under 15 words. email is a short first message from the business owner to this lead: 3 sentences, under 60 words, friendly, specific to the lead, signed [Your name]. No markdown.",
-                "userMessage": "The business: {{1.business_name}}. {{1.business_summary}}\nThe customers they want: {{1.customer}} in {{1.location}}.\n\nLeads, one per line:\n{{join(map(14.array; \"line\"); newline)}}",
-                "max_tokens": 6000
-              },
-              "metadata": {
-                "designer": {
-                  "x": 3000,
-                  "y": -150
-                }
-              }
-            },
-            {
-              "id": 17,
-              "module": "http:MakeRequest",
-              "version": 4,
-              "parameters": {
-                "authenticationType": "noAuth"
-              },
-              "mapper": {
-                "url": "https://uojopcqsnseifdgaudpe.supabase.co/functions/v1/progress",
-                "method": "post",
-                "contentType": "json",
-                "inputMethod": "jsonString",
-                "jsonStringBodyContent": "{\"run_id\": \"{{1.run_id}}\", \"step\": \"saving\"}",
-                "parseResponse": false,
-                "stopOnHttpError": false
-              },
-              "metadata": {
-                "designer": {
-                  "x": 3300,
-                  "y": -150
-                }
-              }
-            },
-            {
-              "id": 18,
-              "module": "builtin:BasicFeeder",
-              "version": 1,
-              "parameters": {},
-              "mapper": {
-                "array": "{{14.array}}"
-              },
-              "metadata": {
-                "designer": {
-                  "x": 3600,
-                  "y": -150
-                }
-              }
-            },
-            {
-              "id": 19,
-              "module": "salesforce:createAResponsibleRecordV4",
-              "version": 4,
-              "parameters": {
-                "__IMTCONN__": 14346559
-              },
-              "mapper": {
-                "sObject": "Lead",
-                "FirstName": "{{18.first_name}}",
-                "LastName": "{{substring(ifempty(18.last_name; 18.name); 0; 80)}}",
-                "Company": "{{substring(ifempty(18.company; 18.name); 0; 255)}}",
-                "Title": "{{substring(18.title; 0; 128)}}",
-                "Email": "{{if(18.email_status = \"invalid\"; \"\"; 18.email)}}",
-                "Phone": "{{18.phone}}",
-                "Website": "{{18.website}}",
-                "LeadSource": "LeadPilot",
-                "Rating": "{{if(get(get(16.result.leads; 18.`__IMTINDEX__`); \"score\") >= 70; \"Hot\"; if(get(get(16.result.leads; 18.`__IMTINDEX__`); \"score\") >= 40; \"Warm\"; \"Cold\"))}}",
-                "Description": "LeadPilot score {{get(get(16.result.leads; 18.`__IMTINDEX__`); \"score\")}}: {{get(get(16.result.leads; 18.`__IMTINDEX__`); \"reason\")}}"
-              },
-              "onerror": [
-                {
-                  "id": 119,
-                  "module": "builtin:Resume",
-                  "version": 1,
-                  "parameters": {},
-                  "mapper": {
-                    "id": ""
-                  },
-                  "metadata": {
-                    "designer": {
-                      "x": 3600,
-                      "y": 300
-                    }
-                  }
-                }
-              ],
-              "metadata": {
-                "designer": {
-                  "x": 3900,
-                  "y": -150
-                }
-              }
-            },
-            {
-              "id": 20,
-              "module": "supabase:createARow",
-              "version": 1,
-              "parameters": {
-                "__IMTCONN__": 14345282
-              },
-              "mapper": {
-                "table": "found_leads",
-                "run_id": "{{1.run_id}}",
-                "position": "{{18.`__IMTINDEX__`}}",
-                "source": "apify",
-                "name": "{{18.name}}",
-                "title": "{{18.title}}",
-                "company": "{{18.company}}",
-                "email": "{{18.email}}",
-                "email_status": "{{18.email_status}}",
-                "phone": "{{18.phone}}",
-                "website": "{{18.website}}",
-                "address": "{{18.address}}",
-                "rating": "{{18.rating}}",
-                "linkedin_url": "{{18.linkedin_url}}",
-                "score": "{{get(get(16.result.leads; 18.`__IMTINDEX__`); \"score\")}}",
-                "reason": "{{get(get(16.result.leads; 18.`__IMTINDEX__`); \"reason\")}}",
-                "draft_email": "{{get(get(16.result.leads; 18.`__IMTINDEX__`); \"email\")}}",
-                "salesforce_id": "{{19.id}}"
-              },
-              "onerror": [
-                {
-                  "id": 120,
-                  "module": "builtin:Ignore",
-                  "version": 1,
-                  "metadata": {
-                    "designer": {
-                      "x": 3900,
-                      "y": 300
-                    }
-                  }
-                }
-              ],
-              "metadata": {
-                "designer": {
-                  "x": 4200,
-                  "y": -150
-                }
-              }
-            },
-            {
-              "id": 21,
-              "module": "builtin:BasicAggregator",
-              "version": 1,
-              "parameters": {
-                "feeder": 18
-              },
-              "mapper": {
-                "saved": "{{18.`__IMTINDEX__`}}"
-              },
-              "metadata": {
-                "designer": {
-                  "x": 4500,
-                  "y": -150
-                }
-              }
-            },
-            {
-              "id": 22,
-              "module": "http:MakeRequest",
-              "version": 4,
-              "parameters": {
-                "authenticationType": "noAuth"
-              },
-              "mapper": {
-                "url": "https://uojopcqsnseifdgaudpe.supabase.co/functions/v1/progress",
-                "method": "post",
-                "contentType": "json",
-                "inputMethod": "jsonString",
-                "jsonStringBodyContent": "{\"run_id\": \"{{1.run_id}}\", \"step\": \"done\", \"found\": {{length(21.array)}}}",
-                "parseResponse": false,
-                "stopOnHttpError": false
-              },
-              "metadata": {
-                "designer": {
-                  "x": 4800,
-                  "y": -150
-                }
-              }
-            }
-          ]
+         "id": 130,
+         "module": "http:MakeRequest",
+         "version": 4,
+         "parameters": {
+          "authenticationType": "noAuth"
+         },
+         "mapper": {
+          "url": "https://uojopcqsnseifdgaudpe.supabase.co/functions/v1/progress",
+          "method": "post",
+          "contentType": "json",
+          "inputMethod": "jsonString",
+          "jsonStringBodyContent": "{\"run_id\": \"{{1.run_id}}\", \"step\": \"failed\", \"message\": \"Apollo search did not work\"}",
+          "parseResponse": false,
+          "stopOnHttpError": false,
+          "allowRedirects": true,
+          "shareCookies": false,
+          "requestCompressedContent": true
+         },
+         "metadata": {
+          "designer": {
+           "x": 900,
+           "y": 0
+          }
+         }
         },
         {
-          "flow": [
-            {
-              "id": 30,
-              "module": "apollo:makeApiCall",
-              "version": 1,
-              "parameters": {
-                "__IMTCONN__": 14345978
-              },
-              "filter": {
-                "name": "B2B (people at companies)",
-                "conditions": [
-                  [
-                    {
-                      "a": "{{1.mode}}",
-                      "b": "b2b",
-                      "o": "text:equal"
-                    }
-                  ]
-                ]
-              },
-              "mapper": {
-                "url": "/api/v1/mixed_people/api_search",
-                "method": "POST",
-                "headers": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "qs": [],
-                "body": "{{1.apollo_search}}"
-              },
-              "onerror": [
-                {
-                  "id": 130,
-                  "module": "http:MakeRequest",
-                  "version": 4,
-                  "parameters": {
-                    "authenticationType": "noAuth"
-                  },
-                  "mapper": {
-                    "url": "https://uojopcqsnseifdgaudpe.supabase.co/functions/v1/progress",
-                    "method": "post",
-                    "contentType": "json",
-                    "inputMethod": "jsonString",
-                    "jsonStringBodyContent": "{\"run_id\": \"{{1.run_id}}\", \"step\": \"failed\", \"message\": \"Apollo search did not work\"}",
-                    "parseResponse": false,
-                    "stopOnHttpError": false
-                  },
-                  "metadata": {
-                    "designer": {
-                      "x": 900,
-                      "y": 0
-                    }
-                  }
-                },
-                {
-                  "id": 131,
-                  "module": "builtin:Commit",
-                  "version": 1,
-                  "metadata": {
-                    "designer": {
-                      "x": 900,
-                      "y": 900
-                    }
-                  }
-                }
-              ],
-              "metadata": {
-                "designer": {
-                  "x": 1200,
-                  "y": 300
-                }
-              }
-            },
-            {
-              "id": 32,
-              "module": "http:MakeRequest",
-              "version": 4,
-              "parameters": {
-                "authenticationType": "noAuth"
-              },
-              "mapper": {
-                "url": "https://uojopcqsnseifdgaudpe.supabase.co/functions/v1/progress",
-                "method": "post",
-                "contentType": "json",
-                "inputMethod": "jsonString",
-                "jsonStringBodyContent": "{\"run_id\": \"{{1.run_id}}\", \"step\": \"checking\"}",
-                "parseResponse": false,
-                "stopOnHttpError": false
-              },
-              "metadata": {
-                "designer": {
-                  "x": 1500,
-                  "y": 300
-                }
-              }
-            },
-            {
-              "id": 31,
-              "module": "builtin:BasicFeeder",
-              "version": 1,
-              "parameters": {},
-              "mapper": {
-                "array": "{{slice(30.body.people; 0; 10)}}"
-              },
-              "metadata": {
-                "designer": {
-                  "x": 1800,
-                  "y": 300
-                }
-              }
-            },
-            {
-              "id": 33,
-              "module": "apollo:makeApiCall",
-              "version": 1,
-              "parameters": {
-                "__IMTCONN__": 14345978
-              },
-              "mapper": {
-                "url": "/api/v1/people/match",
-                "method": "POST",
-                "headers": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "qs": [],
-                "body": "{\"id\": \"{{31.id}}\", \"reveal_personal_emails\": false}"
-              },
-              "onerror": [
-                {
-                  "id": 133,
-                  "module": "builtin:Resume",
-                  "version": 1,
-                  "parameters": {},
-                  "mapper": {
-                    "body": "{}",
-                    "statusCode": 200
-                  },
-                  "metadata": {
-                    "designer": {
-                      "x": 1800,
-                      "y": 900
-                    }
-                  }
-                }
-              ],
-              "metadata": {
-                "designer": {
-                  "x": 2100,
-                  "y": 300
-                }
-              }
-            },
-            {
-              "id": 34,
-              "module": "hunter:verifyEmail",
-              "version": 1,
-              "parameters": {
-                "__IMTCONN__": 14346139
-              },
-              "mapper": {
-                "email": "{{33.body.person.email}}"
-              },
-              "onerror": [
-                {
-                  "id": 134,
-                  "module": "builtin:Resume",
-                  "version": 1,
-                  "parameters": {},
-                  "mapper": {
-                    "status": "no email",
-                    "score": 0
-                  },
-                  "metadata": {
-                    "designer": {
-                      "x": 2100,
-                      "y": 300
-                    }
-                  }
-                }
-              ],
-              "metadata": {
-                "designer": {
-                  "x": 2400,
-                  "y": 300
-                }
-              }
-            },
-            {
-              "id": 35,
-              "module": "builtin:BasicAggregator",
-              "version": 1,
-              "parameters": {
-                "feeder": 31
-              },
-              "mapper": {
-                "name": "{{ifempty(33.body.person.name; 31.first_name)}}",
-                "first_name": "{{ifempty(33.body.person.first_name; 31.first_name)}}",
-                "last_name": "{{ifempty(33.body.person.last_name; 31.last_name_obfuscated)}}",
-                "title": "{{ifempty(33.body.person.title; 31.title)}}",
-                "company": "{{ifempty(33.body.person.organization.name; 31.organization.name)}}",
-                "email": "{{33.body.person.email}}",
-                "email_status": "{{34.status}}",
-                "phone": "",
-                "website": "{{33.body.person.organization.website_url}}",
-                "address": "{{33.body.person.city}}, {{33.body.person.country}}",
-                "rating": "",
-                "linkedin_url": "{{33.body.person.linkedin_url}}",
-                "line": "{{ifempty(33.body.person.name; 31.first_name)}} | {{ifempty(33.body.person.title; 31.title)}} at {{ifempty(33.body.person.organization.name; 31.organization.name)}} ({{ifempty(33.body.person.organization.estimated_num_employees; \"?\")}} people, {{33.body.person.organization.industry}}) | {{33.body.person.city}} | email {{ifempty(33.body.person.email; \"none\")}} ({{34.status}})"
-              },
-              "metadata": {
-                "designer": {
-                  "x": 2700,
-                  "y": 300
-                }
-              }
-            },
-            {
-              "id": 36,
-              "module": "http:MakeRequest",
-              "version": 4,
-              "parameters": {
-                "authenticationType": "noAuth"
-              },
-              "mapper": {
-                "url": "https://uojopcqsnseifdgaudpe.supabase.co/functions/v1/progress",
-                "method": "post",
-                "contentType": "json",
-                "inputMethod": "jsonString",
-                "jsonStringBodyContent": "{\"run_id\": \"{{1.run_id}}\", \"step\": \"scoring\", \"found\": {{length(35.array)}}}",
-                "parseResponse": false,
-                "stopOnHttpError": false
-              },
-              "metadata": {
-                "designer": {
-                  "x": 3000,
-                  "y": 300
-                }
-              }
-            },
-            {
-              "id": 37,
-              "module": "groq:createJSONChatCompletion",
-              "version": 1,
-              "parameters": {
-                "__IMTCONN__": 14346205
-              },
-              "mapper": {
-                "model": "openai/gpt-oss-20b",
-                "systemPrompt": "You score sales leads for a business. Reply with JSON only, in this shape: {\"leads\": [{\"n\": 1, \"score\": 72, \"reason\": \"under 15 words\", \"email\": \"draft email\"}]}. Give exactly one entry per lead, in the same order and the same count as the list you get. score is a whole number 0-100: how likely this lead is to buy from the business, judged from the lead's type, place, rating, website and whether it has a working email. reason is plain English, under 15 words. email is a short first message from the business owner to this lead: 3 sentences, under 60 words, friendly, specific to the lead, signed [Your name]. No markdown.",
-                "userMessage": "The business: {{1.business_name}}. {{1.business_summary}}\nThe customers they want: {{1.customer}} in {{1.location}}.\n\nLeads, one per line:\n{{join(map(35.array; \"line\"); newline)}}",
-                "max_tokens": 6000
-              },
-              "metadata": {
-                "designer": {
-                  "x": 3300,
-                  "y": 300
-                }
-              }
-            },
-            {
-              "id": 38,
-              "module": "http:MakeRequest",
-              "version": 4,
-              "parameters": {
-                "authenticationType": "noAuth"
-              },
-              "mapper": {
-                "url": "https://uojopcqsnseifdgaudpe.supabase.co/functions/v1/progress",
-                "method": "post",
-                "contentType": "json",
-                "inputMethod": "jsonString",
-                "jsonStringBodyContent": "{\"run_id\": \"{{1.run_id}}\", \"step\": \"saving\"}",
-                "parseResponse": false,
-                "stopOnHttpError": false
-              },
-              "metadata": {
-                "designer": {
-                  "x": 3600,
-                  "y": 300
-                }
-              }
-            },
-            {
-              "id": 39,
-              "module": "builtin:BasicFeeder",
-              "version": 1,
-              "parameters": {},
-              "mapper": {
-                "array": "{{35.array}}"
-              },
-              "metadata": {
-                "designer": {
-                  "x": 3900,
-                  "y": 300
-                }
-              }
-            },
-            {
-              "id": 40,
-              "module": "salesforce:createAResponsibleRecordV4",
-              "version": 4,
-              "parameters": {
-                "__IMTCONN__": 14346559
-              },
-              "mapper": {
-                "sObject": "Lead",
-                "FirstName": "{{39.first_name}}",
-                "LastName": "{{substring(ifempty(39.last_name; 39.name); 0; 80)}}",
-                "Company": "{{substring(ifempty(39.company; 39.name); 0; 255)}}",
-                "Title": "{{substring(39.title; 0; 128)}}",
-                "Email": "{{if(39.email_status = \"invalid\"; \"\"; 39.email)}}",
-                "Phone": "{{39.phone}}",
-                "Website": "{{39.website}}",
-                "LeadSource": "LeadPilot",
-                "Rating": "{{if(get(get(37.result.leads; 39.`__IMTINDEX__`); \"score\") >= 70; \"Hot\"; if(get(get(37.result.leads; 39.`__IMTINDEX__`); \"score\") >= 40; \"Warm\"; \"Cold\"))}}",
-                "Description": "LeadPilot score {{get(get(37.result.leads; 39.`__IMTINDEX__`); \"score\")}}: {{get(get(37.result.leads; 39.`__IMTINDEX__`); \"reason\")}}"
-              },
-              "onerror": [
-                {
-                  "id": 140,
-                  "module": "builtin:Resume",
-                  "version": 1,
-                  "parameters": {},
-                  "mapper": {
-                    "id": ""
-                  },
-                  "metadata": {
-                    "designer": {
-                      "x": 3900,
-                      "y": 300
-                    }
-                  }
-                }
-              ],
-              "metadata": {
-                "designer": {
-                  "x": 4200,
-                  "y": 300
-                }
-              }
-            },
-            {
-              "id": 41,
-              "module": "supabase:createARow",
-              "version": 1,
-              "parameters": {
-                "__IMTCONN__": 14345282
-              },
-              "mapper": {
-                "table": "found_leads",
-                "run_id": "{{1.run_id}}",
-                "position": "{{39.`__IMTINDEX__`}}",
-                "source": "apollo",
-                "name": "{{39.name}}",
-                "title": "{{39.title}}",
-                "company": "{{39.company}}",
-                "email": "{{39.email}}",
-                "email_status": "{{39.email_status}}",
-                "phone": "{{39.phone}}",
-                "website": "{{39.website}}",
-                "address": "{{39.address}}",
-                "rating": "{{39.rating}}",
-                "linkedin_url": "{{39.linkedin_url}}",
-                "score": "{{get(get(37.result.leads; 39.`__IMTINDEX__`); \"score\")}}",
-                "reason": "{{get(get(37.result.leads; 39.`__IMTINDEX__`); \"reason\")}}",
-                "draft_email": "{{get(get(37.result.leads; 39.`__IMTINDEX__`); \"email\")}}",
-                "salesforce_id": "{{40.id}}"
-              },
-              "onerror": [
-                {
-                  "id": 141,
-                  "module": "builtin:Ignore",
-                  "version": 1,
-                  "metadata": {
-                    "designer": {
-                      "x": 4200,
-                      "y": 300
-                    }
-                  }
-                }
-              ],
-              "metadata": {
-                "designer": {
-                  "x": 4500,
-                  "y": 300
-                }
-              }
-            },
-            {
-              "id": 42,
-              "module": "builtin:BasicAggregator",
-              "version": 1,
-              "parameters": {
-                "feeder": 39
-              },
-              "mapper": {
-                "saved": "{{39.`__IMTINDEX__`}}"
-              },
-              "metadata": {
-                "designer": {
-                  "x": 4800,
-                  "y": 300
-                }
-              }
-            },
-            {
-              "id": 43,
-              "module": "http:MakeRequest",
-              "version": 4,
-              "parameters": {
-                "authenticationType": "noAuth"
-              },
-              "mapper": {
-                "url": "https://uojopcqsnseifdgaudpe.supabase.co/functions/v1/progress",
-                "method": "post",
-                "contentType": "json",
-                "inputMethod": "jsonString",
-                "jsonStringBodyContent": "{\"run_id\": \"{{1.run_id}}\", \"step\": \"done\", \"found\": {{length(42.array)}}}",
-                "parseResponse": false,
-                "stopOnHttpError": false
-              },
-              "metadata": {
-                "designer": {
-                  "x": 5100,
-                  "y": 300
-                }
-              }
-            }
-          ]
+         "id": 131,
+         "module": "builtin:Commit",
+         "version": 1,
+         "metadata": {
+          "designer": {
+           "x": 900,
+           "y": 900
+          }
+         }
         }
-      ]
+       ],
+       "metadata": {
+        "designer": {
+         "x": 1200,
+         "y": 300
+        }
+       }
+      },
+      {
+       "id": 32,
+       "module": "http:MakeRequest",
+       "version": 4,
+       "parameters": {
+        "authenticationType": "noAuth"
+       },
+       "mapper": {
+        "url": "https://uojopcqsnseifdgaudpe.supabase.co/functions/v1/progress",
+        "method": "post",
+        "contentType": "json",
+        "inputMethod": "jsonString",
+        "jsonStringBodyContent": "{\"run_id\": \"{{1.run_id}}\", \"step\": \"checking\"}",
+        "parseResponse": false,
+        "stopOnHttpError": false,
+        "allowRedirects": true,
+        "shareCookies": false,
+        "requestCompressedContent": true
+       },
+       "metadata": {
+        "designer": {
+         "x": 1500,
+         "y": 300
+        }
+       }
+      },
+      {
+       "id": 31,
+       "module": "builtin:BasicFeeder",
+       "version": 1,
+       "parameters": {},
+       "mapper": {
+        "array": "{{slice(30.body.people; 0; 10)}}"
+       },
+       "metadata": {
+        "designer": {
+         "x": 1800,
+         "y": 300
+        }
+       }
+      },
+      {
+       "id": 33,
+       "module": "apollo:makeApiCall",
+       "version": 1,
+       "parameters": {
+        "__IMTCONN__": 14345978
+       },
+       "mapper": {
+        "url": "/api/v1/people/match",
+        "method": "POST",
+        "headers": [
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "qs": [],
+        "body": "{\"id\": \"{{31.id}}\", \"reveal_personal_emails\": false}"
+       },
+       "onerror": [
+        {
+         "id": 133,
+         "module": "builtin:Resume",
+         "version": 1,
+         "parameters": {},
+         "mapper": {
+          "body": "{}",
+          "statusCode": 200
+         },
+         "metadata": {
+          "designer": {
+           "x": 1800,
+           "y": 900
+          }
+         }
+        }
+       ],
+       "metadata": {
+        "designer": {
+         "x": 2100,
+         "y": 300
+        }
+       }
+      },
+      {
+       "id": 34,
+       "module": "hunter:verifyEmail",
+       "version": 1,
+       "parameters": {
+        "__IMTCONN__": 14346139
+       },
+       "mapper": {
+        "email": "{{33.body.person.email}}"
+       },
+       "onerror": [
+        {
+         "id": 134,
+         "module": "builtin:Resume",
+         "version": 1,
+         "parameters": {},
+         "mapper": {
+          "status": "no email",
+          "score": 0
+         },
+         "metadata": {
+          "designer": {
+           "x": 2100,
+           "y": 300
+          }
+         }
+        }
+       ],
+       "metadata": {
+        "designer": {
+         "x": 2400,
+         "y": 300
+        }
+       }
+      },
+      {
+       "id": 35,
+       "module": "builtin:BasicAggregator",
+       "version": 1,
+       "parameters": {
+        "feeder": 31
+       },
+       "mapper": {
+        "name": "{{ifempty(33.body.person.name; 31.first_name)}}",
+        "first_name": "{{ifempty(33.body.person.first_name; 31.first_name)}}",
+        "last_name": "{{ifempty(33.body.person.last_name; 31.last_name_obfuscated)}}",
+        "title": "{{ifempty(33.body.person.title; 31.title)}}",
+        "company": "{{ifempty(33.body.person.organization.name; 31.organization.name)}}",
+        "email": "{{33.body.person.email}}",
+        "email_status": "{{34.status}}",
+        "phone": "",
+        "website": "{{33.body.person.organization.website_url}}",
+        "address": "{{33.body.person.city}}, {{33.body.person.country}}",
+        "rating": "",
+        "linkedin_url": "{{33.body.person.linkedin_url}}",
+        "line": "{{ifempty(33.body.person.name; 31.first_name)}} | {{ifempty(33.body.person.title; 31.title)}} at {{ifempty(33.body.person.organization.name; 31.organization.name)}} ({{ifempty(33.body.person.organization.estimated_num_employees; \"?\")}} people, {{33.body.person.organization.industry}}) | {{33.body.person.city}} | email {{ifempty(33.body.person.email; \"none\")}} ({{34.status}})"
+       },
+       "metadata": {
+        "designer": {
+         "x": 2700,
+         "y": 300
+        }
+       }
+      },
+      {
+       "id": 36,
+       "module": "http:MakeRequest",
+       "version": 4,
+       "parameters": {
+        "authenticationType": "noAuth"
+       },
+       "mapper": {
+        "url": "https://uojopcqsnseifdgaudpe.supabase.co/functions/v1/progress",
+        "method": "post",
+        "contentType": "json",
+        "inputMethod": "jsonString",
+        "jsonStringBodyContent": "{\"run_id\": \"{{1.run_id}}\", \"step\": \"scoring\", \"found\": {{length(35.array)}}}",
+        "parseResponse": false,
+        "stopOnHttpError": false,
+        "allowRedirects": true,
+        "shareCookies": false,
+        "requestCompressedContent": true
+       },
+       "metadata": {
+        "designer": {
+         "x": 3000,
+         "y": 300
+        }
+       }
+      },
+      {
+       "id": 37,
+       "module": "groq:createJSONChatCompletion",
+       "version": 1,
+       "parameters": {
+        "__IMTCONN__": 14346205
+       },
+       "mapper": {
+        "model": "openai/gpt-oss-20b",
+        "systemPrompt": "You score sales leads for a business. Reply with JSON only, in this shape: {\"leads\": [{\"n\": 1, \"score\": 72, \"reason\": \"under 15 words\", \"email\": \"draft email\"}]}. Give exactly one entry per lead, in the same order and the same count as the list you get. score is a whole number 0-100: how likely this lead is to buy from the business, judged from the lead's type, place, rating, website and whether it has a working email. reason is plain English, under 15 words. email is a short first message from the business owner to this lead: 3 sentences, under 60 words, friendly, specific to the lead, signed [Your name]. No markdown.",
+        "userMessage": "The business: {{1.business_name}}. {{1.business_summary}}\nThe customers they want: {{1.customer}} in {{1.location}}.\n\nLeads, one per line:\n{{join(map(35.array; \"line\"); newline)}}",
+        "max_tokens": 6000
+       },
+       "metadata": {
+        "designer": {
+         "x": 3300,
+         "y": 300
+        }
+       }
+      },
+      {
+       "id": 38,
+       "module": "http:MakeRequest",
+       "version": 4,
+       "parameters": {
+        "authenticationType": "noAuth"
+       },
+       "mapper": {
+        "url": "https://uojopcqsnseifdgaudpe.supabase.co/functions/v1/progress",
+        "method": "post",
+        "contentType": "json",
+        "inputMethod": "jsonString",
+        "jsonStringBodyContent": "{\"run_id\": \"{{1.run_id}}\", \"step\": \"saving\"}",
+        "parseResponse": false,
+        "stopOnHttpError": false,
+        "allowRedirects": true,
+        "shareCookies": false,
+        "requestCompressedContent": true
+       },
+       "metadata": {
+        "designer": {
+         "x": 3600,
+         "y": 300
+        }
+       }
+      },
+      {
+       "id": 39,
+       "module": "builtin:BasicFeeder",
+       "version": 1,
+       "parameters": {},
+       "mapper": {
+        "array": "{{35.array}}"
+       },
+       "metadata": {
+        "designer": {
+         "x": 3900,
+         "y": 300
+        }
+       }
+      },
+      {
+       "id": 40,
+       "module": "salesforce:createAResponsibleRecordV4",
+       "version": 4,
+       "parameters": {
+        "__IMTCONN__": 14346559
+       },
+       "mapper": {
+        "sObject": "Lead",
+        "fields": {
+         "FirstName": "{{39.first_name}}",
+         "LastName": "{{substring(ifempty(39.last_name; 39.name); 0; 80)}}",
+         "Company": "{{substring(ifempty(39.company; 39.name); 0; 255)}}",
+         "Title": "{{substring(39.title; 0; 128)}}",
+         "Email": "{{if(39.email_status = \"invalid\"; \"\"; 39.email)}}",
+         "Phone": "{{39.phone}}",
+         "Website": "{{39.website}}",
+         "LeadSource": "LeadPilot",
+         "Rating": "{{if(get(get(37.result.leads; 39.`__IMTINDEX__`); \"score\") >= 70; \"Hot\"; if(get(get(37.result.leads; 39.`__IMTINDEX__`); \"score\") >= 40; \"Warm\"; \"Cold\"))}}",
+         "Description": "LeadPilot score {{get(get(37.result.leads; 39.`__IMTINDEX__`); \"score\")}}: {{get(get(37.result.leads; 39.`__IMTINDEX__`); \"reason\")}}"
+        }
+       },
+       "onerror": [
+        {
+         "id": 140,
+         "module": "builtin:Resume",
+         "version": 1,
+         "parameters": {},
+         "mapper": {
+          "id": ""
+         },
+         "metadata": {
+          "designer": {
+           "x": 3900,
+           "y": 300
+          }
+         }
+        }
+       ],
+       "metadata": {
+        "designer": {
+         "x": 4200,
+         "y": 300
+        }
+       }
+      },
+      {
+       "id": 41,
+       "module": "supabase:createARow",
+       "version": 1,
+       "parameters": {
+        "__IMTCONN__": 14345282
+       },
+       "mapper": {
+        "table": "found_leads",
+        "run_id": "{{1.run_id}}",
+        "position": "{{39.`__IMTINDEX__`}}",
+        "source": "apollo",
+        "name": "{{39.name}}",
+        "title": "{{39.title}}",
+        "company": "{{39.company}}",
+        "email": "{{39.email}}",
+        "email_status": "{{39.email_status}}",
+        "phone": "{{39.phone}}",
+        "website": "{{39.website}}",
+        "address": "{{39.address}}",
+        "rating": "{{39.rating}}",
+        "linkedin_url": "{{39.linkedin_url}}",
+        "score": "{{get(get(37.result.leads; 39.`__IMTINDEX__`); \"score\")}}",
+        "reason": "{{get(get(37.result.leads; 39.`__IMTINDEX__`); \"reason\")}}",
+        "draft_email": "{{get(get(37.result.leads; 39.`__IMTINDEX__`); \"email\")}}",
+        "salesforce_id": "{{40.id}}"
+       },
+       "onerror": [
+        {
+         "id": 141,
+         "module": "builtin:Ignore",
+         "version": 1,
+         "metadata": {
+          "designer": {
+           "x": 4200,
+           "y": 300
+          }
+         }
+        }
+       ],
+       "metadata": {
+        "designer": {
+         "x": 4500,
+         "y": 300
+        }
+       }
+      },
+      {
+       "id": 42,
+       "module": "builtin:BasicAggregator",
+       "version": 1,
+       "parameters": {
+        "feeder": 39
+       },
+       "mapper": {
+        "saved": "{{39.`__IMTINDEX__`}}"
+       },
+       "metadata": {
+        "designer": {
+         "x": 4800,
+         "y": 300
+        }
+       }
+      },
+      {
+       "id": 43,
+       "module": "http:MakeRequest",
+       "version": 4,
+       "parameters": {
+        "authenticationType": "noAuth"
+       },
+       "mapper": {
+        "url": "https://uojopcqsnseifdgaudpe.supabase.co/functions/v1/progress",
+        "method": "post",
+        "contentType": "json",
+        "inputMethod": "jsonString",
+        "jsonStringBodyContent": "{\"run_id\": \"{{1.run_id}}\", \"step\": \"done\", \"found\": {{length(42.array)}}}",
+        "parseResponse": false,
+        "stopOnHttpError": false,
+        "allowRedirects": true,
+        "shareCookies": false,
+        "requestCompressedContent": true
+       },
+       "metadata": {
+        "designer": {
+         "x": 5100,
+         "y": 300
+        }
+       }
+      }
+     ]
     }
-  ],
-  "metadata": {
-    "instant": true,
-    "version": 1,
-    "scenario": {
-      "roundtrips": 1,
-      "maxErrors": 3,
-      "autoCommit": true,
-      "autoCommitTriggerLast": true,
-      "sequential": false,
-      "confidential": false,
-      "dataloss": false,
-      "dlq": false,
-      "freshVariables": false
-    },
-    "designer": {
-      "orphans": []
-    },
-    "zone": "eu1.make.com"
+   ]
   }
+ ],
+ "metadata": {
+  "instant": true,
+  "version": 1,
+  "scenario": {
+   "roundtrips": 1,
+   "maxErrors": 3,
+   "autoCommit": true,
+   "autoCommitTriggerLast": true,
+   "sequential": false,
+   "confidential": false,
+   "dataloss": false,
+   "dlq": false,
+   "freshVariables": false
+  },
+  "designer": {
+   "orphans": []
+  },
+  "zone": "eu1.make.com"
+ }
 }

@@ -1,111 +1,94 @@
-# LeadPilot: inbound lead router
+# LeadPilot: find, check, score and route leads for any business
 
-Type a work email and watch it get **enriched, checked, scored and routed** in seconds.
-Built only on free plans, with 10 tools working together:
-
-**Make · Apollo · Hunter · Groq · Supabase · HubSpot · Salesforce · Apify · Clay · MCP**
+Describe a business (or paste its website). LeadPilot works out who should buy from it, finds real leads **live**, checks their emails, scores each one against that business, writes a first email for each, and puts every lead into Salesforce. Then you can chat with the results.
 
 Live demo: **https://leadpilot.autothynk.com**
 
+Built only on free plans, with these tools working together:
+
+**Make · Apify · Apollo · Hunter · Groq · Supabase · Salesforce · MCP · Clay**
+
 ---
 
-## What it does
+## How it works
 
-| Part | What happens | Tools |
+```
+Visitor's business ─► Groq reads it, suggests 4 customer types
+                           │
+            visitor picks a customer type, 5 / 10 / 20 / 25 leads, B2C or B2B
+                           │
+                           ▼
+          start-run (daily limit) ─► ONE Make flow (webhook)
+                                          │
+                     ┌────────── Router ──┴──────────┐
+                B2C lane                         B2B lane
+          Apify: Google Maps places        Apollo: people by job title
+          + emails from their websites     + work emails (max 10)
+                     └──────────┬────────────────────┘
+                                ▼
+                   Hunter checks every email
+                                ▼
+          Groq scores every lead (0-100, with a reason) against the
+          visitor's own business and writes a first email for each
+                                ▼
+                 Salesforce: every lead becomes a Lead
+                 Supabase: every lead saved for the page
+                                ▼
+        Page lights up each step live, then shows the results
+                                ▼
+     Chat: Groq answers questions by calling LeadPilot's own MCP server
+```
+
+| Step | What happens | Tool |
 |---|---|---|
-| Live form | A visitor enters name + work email | Hero page (GitHub Pages) |
-| Front door | Checks daily limits and repeat emails before any credit is spent | Supabase Edge Function |
-| Flow 1 (live) | Fills in title, company, size, industry | Make + Apollo |
-| | Checks the email is real | Hunter |
-| | Scores fit 0-100 with a one-line reason | Groq (free tier) |
-| | Sends every lead to HubSpot, and hot leads (70+) to Salesforce too | HubSpot + Salesforce |
-| | Saves the lead and shows the result on the page | Supabase |
-| Flow 2 (weekly) | Finds companies hiring for growth and automation roles | Make + Apify |
-| | Researches each company and writes a first line | Clay |
-| Chat | Answers questions like "show my hottest leads" | Groq calling this project's own MCP server |
+| 1 | Reads the visitor's website or description and suggests customer types | Groq (via the `analyze` function) |
+| 2 | Starts the search and checks the daily limit | Supabase Edge Function `start-run` |
+| 3 | Runs every step in order, split into B2C and B2B lanes | Make |
+| 4a | B2C: finds real local places on Google Maps, with emails from their websites | Apify (`compass/crawler-google-places`) |
+| 4b | B2B: finds people at companies by job title, then their work emails | Apollo |
+| 5 | Checks each email is real | Hunter |
+| 6 | Scores each lead with a reason and writes a first email | Groq |
+| 7 | Creates a Salesforce Lead for every lead (rating Hot, Warm or Cold) | Salesforce |
+| 8 | Saves the run and the leads; reports progress to the page | Supabase |
+| 9 | Answers questions about this run's leads | Groq + MCP server |
+| Extra | Deep research on ~10 leads, by hand (Clay free plan has no API) | Clay |
 
-```
-Form ─► submit (limits) ─► Make webhook ─► Apollo ─► Hunter ─► Groq score
-                                                              │
-                         ┌────────────────────────────────────┤
-                         ▼                                    ▼
-                    HubSpot (all)                Salesforce (score 70+)
-                         └──────────────┬─────────────────────┘
-                                        ▼
-                              Supabase ─► result back to the page
+The live page shows the workflow as a row of tools that light up one by one while a search runs, so anyone can see which app is working at that moment.
 
-Every Monday:  Apify job scrape ─► Make ─► Supabase ─► Clay research (CSV) ─► Supabase
-
-Chat:  question ─► chat function ─► Groq (Responses API) ─► MCP server ─► Supabase
-```
-
-## What each tool does
-
-| Tool | Its job in LeadPilot |
-|---|---|
-| **Make** | The conductor. Runs both flows step by step: catches the form, calls each tool, decides where the lead goes, starts the Monday job. |
-| **Apollo** | Looks up the email and fills in job title, company, company size and industry. |
-| **Hunter** | Checks the email address can really receive mail: valid, risky or invalid. |
-| **Groq AI** | Reads everything found and gives a 0-100 fit score with a one-line reason. Also answers the chat box. |
-| **Supabase** | The database that stores every lead and hiring company, plus the small back-end (Edge Functions) behind the page. |
-| **HubSpot** | Every lead is saved as a contact, marked "lead" or "sales qualified". |
-| **Salesforce** | Only hot leads (70+) are created here, so sales only sees the best ones. |
-| **Apify** | Every Monday, collects 25 fresh job posts for growth and automation roles in India. |
-| **Clay** | Researches each hiring company and writes a short summary and a personal opening line. |
-| **MCP server** | Lets the AI read live lead data safely, so chat answers come from real records, never guesses. |
-
-## Folder guide
+## Repo layout
 
 | Path | What it is |
 |---|---|
-| `docs/index.html` | The hero page (one file, no build step) |
-| `supabase/schema.sql` | Tables: `leads`, `hiring_companies`, `chat_log` (all locked, server-only) |
-| `supabase/seed.sql` | 10 invented demo leads so the chat has data on day one |
-| `supabase/functions/submit` | Front door for the form: limits, repeat check, calls Make |
-| `supabase/functions/public-data` | Numbers and lists for the page, names shortened, no emails |
-| `supabase/functions/mcp` | MCP server (Streamable HTTP) with 4 read-only tools |
-| `supabase/functions/chat` | Sends the question to Groq with the MCP server attached |
-| `make/` | Exported Make scenario blueprints |
-| `clay/` | Clay table setup and the weekly run steps |
-
-## MCP tools
-
-| Tool | What it returns |
-|---|---|
-| `get_hot_leads` | Best-scoring leads (default 70+) |
-| `lead_stats` | Totals, average score, HubSpot vs Salesforce counts, by industry |
-| `search_leads` | Leads matching a company, title or industry word |
-| `list_hiring_companies` | This week's hiring companies with Clay research |
-
-No tool ever returns an email address.
+| `docs/index.html` | The live page (GitHub Pages) |
+| `supabase/schema-v2.sql` | Tables: `runs`, `found_leads`, `usage_log` |
+| `supabase/functions/analyze` | Reads a business and suggests customers (Groq) |
+| `supabase/functions/start-run` | Starts a search, sends it to Make |
+| `supabase/functions/progress` | Make reports each step here |
+| `supabase/functions/run-status` | The page polls this for live progress and results |
+| `supabase/functions/mcp` | MCP server with tools `run_overview`, `list_leads`, `leads_without_email`, `get_lead` |
+| `supabase/functions/chat` | Groq Responses API using the MCP server above |
+| `make/leadpilot.blueprint.json` | The one Make flow (import it, then reconnect your own connections and webhook) |
+| `clay/` | The Clay research run and its CSV |
 
 ## Staying free
 
-| Tool | Free plan | Guard in this project |
+| Tool | Free plan | How LeadPilot stays inside it |
 |---|---|---|
-| Make | 1,000 credits/month, 2 active scenarios | Exactly 2 scenarios; limits checked before Make runs |
-| Apollo | 75 enrichment credits a month (free plan) | 3 new leads/day, 45/month; repeat emails reuse saved result |
-| Hunter | Monthly free verifications | Same limit |
-| Groq | Free tier rate limits | 40 chat questions/day |
-| Supabase | Free project + Edge Functions | Small tables |
-| Apify | $5 usage/month | 25 jobs a week (about $0.02) |
-| Clay | Free plan (no API on free) | Weekly manual run, CSV in and out |
-| HubSpot / Salesforce | Free CRM / Developer Edition | Test accounts |
+| Make | 1,000 credits a month | One flow, roughly 30 to 60 credits per search |
+| Apify | $5 of usage a month | A few cents per search, capped at $0.50 per run |
+| Apollo | Search is free, emails use credits | B2B searches stop at 10 people |
+| Hunter | 50 credits a month | Only emails that exist get checked |
+| Groq | Free daily limits | All leads scored in one request |
+| Supabase, Salesforce | Free plan, Developer Edition | No paid features |
 
-## Why Clay is a manual step
+Daily limits in the functions: 60 business reads, 10 searches, 80 chat questions.
 
-Clay's free plan has no webhook or HTTP API, so it can't be called from Make. Once a week the
-Apify list is exported, researched in Clay (Claygent + a first-line formula) and loaded back into
-Supabase. The page shows it as "This week's hiring companies, researched in Clay" with a CSV download.
+## Run it yourself
 
-## Setup (for anyone copying this)
+1. Create a Supabase project, run `supabase/schema-v2.sql`, deploy the six functions with JWT verification off, and add secrets `GROQ_API_KEY` and `MAKE_WEBHOOK_URL`.
+2. In Make, import `make/leadpilot.blueprint.json`, create your own connections (Apify, Apollo, Hunter, Groq, Salesforce, Supabase) and a new webhook, then put the webhook address in `MAKE_WEBHOOK_URL`.
+3. Point `CONFIG.FN` in `docs/index.html` at your Supabase functions and publish `docs/` with GitHub Pages.
 
-1. Create a Supabase project, run `schema.sql` then `seed.sql` in the SQL Editor.
-2. Deploy the 4 functions in `supabase/functions` with JWT verification off.
-3. Add secrets: `MAKE_WEBHOOK_URL`, `GROQ_API_KEY`.
-4. In Make, create connections for Apollo, Hunter, Groq, HubSpot, Salesforce, Supabase, Apify, then import the blueprints in `make/`.
-5. Put your functions URL in `CONFIG.FUNCTIONS_URL` at the bottom of `docs/index.html` and turn on GitHub Pages from `/docs`.
+No keys are stored in this repo.
 
----
-
-Built by [Utkarsh Kapoor](https://www.linkedin.com/in/utkarsh-kapoor-618256203) · [Autothynk](https://autothynk.com)
+Built by Utkarsh Kapoor.
