@@ -508,9 +508,10 @@ function finish(leads, r) {
   renderLeads(leads);
   const withEmail = leads.filter((l) => l.email).length;
   const hot = leads.filter((l) => (l.score ?? 0) >= 70).length;
+  const sf = leads.filter((l) => l.salesforce_id).length;
   const avg = leads.length ? Math.round(leads.reduce((a, l) => a + (l.score || 0), 0) / leads.length) : 0;
   $("#runHead").textContent = leads.length ? `${leads.length} leads found for ${r.business_name}` : "No leads came back";
-  $("#runSub").textContent = leads.length ? `${r.customer} in ${r.location || "your area"}, found with ${r.mode === "b2b" ? "Apollo" : "Apify on Google Maps"}. Every lead is also in Salesforce.` : "Try a wider customer type or a bigger city.";
+  $("#runSub").textContent = leads.length ? `${r.customer} in ${r.location || "your area"}, found with ${r.mode === "b2b" ? "Apollo" : "Apify on Google Maps"}. ${sf === leads.length ? "Every lead is also a new Lead in Salesforce." : `${sf} became new Leads in Salesforce; its duplicate check skips people it already has.`}` : "Try a wider customer type or a bigger city.";
   $("#sumline").innerHTML = `<div><b>${leads.length}</b><span>leads</span></div><div><b>${hot}</b><span>score 70+</span></div><div><b>${avg}</b><span>average score</span></div><div><b>${withEmail}</b><span>with an email</span></div>`;
   $("#sumline").classList.toggle("hidden", !leads.length);
   $("#resActs").classList.remove("hidden");

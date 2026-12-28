@@ -34,7 +34,7 @@ create table if not exists public.found_leads (
   phone         text,
   website       text,
   address       text,
-  rating        numeric,
+  rating text,
   linkedin_url  text,
   score         integer,         -- 0-100 from Groq, based on the visitor's business
   reason        text,
