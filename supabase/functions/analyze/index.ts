@@ -109,9 +109,10 @@ const SYSTEM = `You help a small business find customers. Read what you are give
    "search": "2-4 word Google Maps search for this kind of place, for b2c", "titles": "2-3 job titles, comma separated, for b2b"}]}
 Give exactly 6 customers: 3 with mode "b2c" and 3 with mode "b2b", best first in each group. Tag each one with the right mode:
 - mode "b2c" ONLY for a kind of local business or place that shows up on Google Maps. The label names the place, not a person's job,
-  like "Wedding planners", "Gyms", "Clothing stores", "Housing societies", "Dental clinics". Fill "search" with what to type into Google Maps.
+  like "Wedding planners", "Gyms", "Clothing stores", "Housing societies", "Dental clinics". Fill "search" with just that customer type, like "wedding planners".
 - mode "b2b" for a role or job title inside a company, found by job title, like "Marketing managers", "Head of marketing",
   "HR managers", "Retail store managers", "Office managers", "Founders of SaaS startups". Fill "titles" with 2-3 real job titles.
+Never suggest businesses of the same kind as this business (its rivals), only people or places that would buy from it or send it customers.
 A label that is a job title or role (manager, head, director, officer, executive, founder, owner of a company) is always "b2b".
 Base everything on this business only. Plain English, no hype.`;
 
@@ -159,7 +160,8 @@ Deno.serve(async (req) => {
         label,
         why: clean(c.why, 200),
         mode,
-        search: clean(c.search, 60) || (mode === "b2c" ? label : ""),
+        // The Google Maps search is the customer type itself, so Apify finds those places and not the business's rivals.
+        search: mode === "b2c" ? label.toLowerCase() : clean(c.search, 60),
         titles: clean(c.titles, 120) || (mode === "b2b" ? label : ""),
       };
     }).filter((c) => c.label);
