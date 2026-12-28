@@ -76,7 +76,7 @@ The live page shows the workflow as a row of tools that light up one by one whil
 |---|---|---|
 | Make | 1,000 credits a month | One flow, roughly 30 to 60 credits per search |
 | Apify | $5 of usage a month | A few cents per search, capped at $0.50 per run |
-| Apollo | Search is free, emails use credits | B2B searches stop at 10 people |
+| Apollo | Search is free, emails use credits | B2B searches stop at 5 people |
 | Hunter | 50 credits a month | Only emails that exist get checked |
 | Groq | Free daily limits | All leads scored in one request |
 | Supabase, Salesforce | Free plan, Developer Edition | No paid features |
