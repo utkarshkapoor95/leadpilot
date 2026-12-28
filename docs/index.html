@@ -440,8 +440,17 @@ function setMode(m) {
   $("#modeHint").textContent = m === "b2b" ? "Apollo searches for people by job title." : "Apify searches Google Maps in your city.";
   document.querySelectorAll("#countSeg button").forEach((x) => { x.disabled = m === "b2b" && +x.dataset.n > 5; });
   if (m === "b2b" && count > 5) setCount(5);
+  showTimes();
 }
-function setCount(n) { count = n; document.querySelectorAll("#countSeg button").forEach((x) => x.classList.toggle("on", +x.dataset.n === n)); }
+// Rough search times from our own test runs (B2C reads 15 to 20 places on Google Maps; B2B asks Apollo).
+const TIMES = { b2c: { 5: "about 2 min", 10: "2 to 3 min" }, b2b: { 5: "about 15 sec", 10: "" } };
+function showTimes() {
+  document.querySelectorAll("#countSeg button").forEach((x) => {
+    const t = TIMES[mode] && TIMES[mode][x.dataset.n];
+    x.innerHTML = x.dataset.n + (t ? ` <small style="opacity:.75;font-weight:500">· ${t}</small>` : "");
+  });
+}
+function setCount(n) { count = n; document.querySelectorAll("#countSeg button").forEach((x) => x.classList.toggle("on", +x.dataset.n === n)); showTimes(); }
 function choose(i) {
   pick = biz.customers[i];
   $("#custom").value = "";
@@ -451,6 +460,7 @@ function choose(i) {
 $("#custom").oninput = () => { if ($("#custom").value.trim()) { pick = null; document.querySelectorAll(".chip").forEach((el) => el.classList.remove("sel")); } };
 document.querySelectorAll("#modeSeg button").forEach((x) => x.onclick = () => setMode(x.dataset.m));
 document.querySelectorAll("#countSeg button").forEach((x) => x.onclick = () => !x.disabled && setCount(+x.dataset.n));
+showTimes();
 $("#backBtn").onclick = () => setStep(1);
 
 /* ---------- step 2: start a run ---------- */
