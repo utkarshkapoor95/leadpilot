@@ -1,36 +1,14 @@
-# Clay weekly research run
+# Clay deep research run
 
-Clay's free plan has no API or webhook, so this step runs by hand once a week (about 5 minutes).
+Clay's free plan has no API, so this step runs by hand inside Clay, not live on the page.
 
-## Steps
+| Step | What was done |
+|---|---|
+| 1 | Took the 9 companies from two LeadPilot test searches (4 from the B2C Apify lane, 5 from the B2B Apollo lane). Companies only, no personal details. |
+| 2 | Imported them into a Clay table as a CSV. |
+| 3 | Added one "Use AI" column with the Web research (Claygent) use case. It reads each company's website and public pages. |
+| 4 | Asked for three fields: what the company does, why it fits the sender (a demo restaurant for B2C rows, a demo payroll software for B2B rows), and a personal opening line based only on facts it could verify. |
+| 5 | Ran it on all 9 rows (about 1.9 credits a row, about 17 credits in total on the trial). |
+| 6 | Saved the results as `clay-research.csv`, which the live page shows in its Clay section. |
 
-| # | Where | What |
-|---|---|---|
-| 1 | Hero page | Click **Download CSV** under "This week's hiring companies" (or export the week's rows from Supabase, keeping `id`) |
-| 2 | Clay | New table > **Import CSV** |
-| 3 | Clay | Add column > **Use AI** (Claygent), name it `Summary`, prompt below |
-| 4 | Clay | Add column > **Use AI**, name it `First Line`, prompt below |
-| 5 | Clay | Run both columns on all rows, then **Export > CSV** |
-| 6 | Laptop | `python3 tools/clay_csv_to_sql.py clay-export.csv > clay-update.sql` |
-| 7 | Supabase | SQL Editor > paste `clay-update.sql` > Run |
-
-The page and the MCP chat show the research right away.
-
-## Prompts
-
-**Summary** (Claygent, web research on):
-```
-Look up {{company}} ({{company_domain}}). In 2 short sentences say what the company sells and to whom,
-and give one likely reason it is hiring a {{job_title}} right now. Plain words, no hype.
-```
-
-**First Line** (Use AI, no web):
-```
-Write one friendly opening line, 25 words or fewer, for a cold email to the person hiring a
-{{job_title}} at {{company}}. Base it on: {{Summary}}. No flattery, no emojis, no questions.
-```
-
-## Credits
-
-Free plan: 100 data credits and 500 actions a month. About 20 companies a week keeps this inside
-the free plan. The weekly Apify scrape is capped at 25 jobs for the same reason.
+The two senders are invented demo businesses: "Spice Garden Family Restaurant" and "Brightwave Payroll".
