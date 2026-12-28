@@ -104,7 +104,7 @@ async function readWebsite(raw: string): Promise<{ url: string; text: string }> 
 }
 
 const SYSTEM = `You help a small business find customers. Read what you are given about the business and reply with JSON only, in this shape:
-{"business_name": "short name", "summary": "two plain sentences on what they sell and to whom", "location": "City, Country or empty",
+{"business_name": "short name", "summary": "two plain sentences on what they sell and to whom", "location": "City, Country, or empty when no city is known (never a country alone)",
  "customers": [{"label": "short customer type", "why": "one plain sentence on why they would buy", "mode": "b2c or b2b",
    "search": "2-4 word Google Maps search for this kind of place, for b2c", "titles": "2-3 job titles, comma separated, for b2b"}]}
 Give exactly 6 customers: 3 with mode "b2c" and 3 with mode "b2b", best first in each group. Tag each one with the right mode:

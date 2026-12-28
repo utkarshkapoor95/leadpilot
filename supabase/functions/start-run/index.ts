@@ -99,6 +99,11 @@ Deno.serve(async (req) => {
 
   if (!summary) return json({ error: "Start with step 1 so the AI knows your business." }, 400);
   if (mode === "b2c" && !location) return json({ error: "Add a city so Google Maps knows where to look." }, 400);
+  // A country alone (like "India") makes Google Maps search the whole country, so ask for a city.
+  const COUNTRIES = ["india", "usa", "us", "united states", "uk", "united kingdom", "canada", "australia", "uae", "united arab emirates", "germany", "france", "singapore", "nepal", "bangladesh", "pakistan", "sri lanka"];
+  if (mode === "b2c" && COUNTRIES.includes(location.toLowerCase().trim())) {
+    return json({ error: "Add a city, like Gwalior, India, so Google Maps searches one place." }, 400);
+  }
   if (!label && !custom) return json({ error: "Pick a customer type or describe one." }, 400);
 
   if (await usedToday("run") >= Number(Deno.env.get("RUN_DAILY_LIMIT") ?? 10)) {
