@@ -256,6 +256,7 @@ footer{padding:36px 0;color:var(--muted);font-size:14px;text-align:center}
           <label>Where to look</label>
           <div class="seg" id="modeSeg"><button type="button" data-m="b2c" class="on">B2C: local places (Apify)</button><button type="button" data-m="b2b">B2B: people (Apollo)</button></div>
           <div class="hint" id="modeHint">Apify searches Google Maps in your city.</div>
+          <div id="cityBox"><label for="city2">City to search</label><input id="city2" placeholder="Gwalior, India" autocomplete="off"></div>
         </div>
         <div>
           <label>How many leads</label>
@@ -424,6 +425,7 @@ $("#analyzeBtn").onclick = async () => {
   if (!ok) { $("#err1").textContent = d.error || "Something went wrong. Try again."; return; }
   biz = d;
   if (!$("#city").value && d.location && d.location.includes(",")) $("#city").value = d.location;
+  $("#city2").value = $("#city").value;
   $("#bizName").textContent = d.business_name;
   $("#bizSum").textContent = d.summary;
   $("#chips").innerHTML = (d.customers || []).map((c, i) =>
@@ -438,6 +440,7 @@ function setMode(m) {
   mode = m;
   document.querySelectorAll("#modeSeg button").forEach((x) => x.classList.toggle("on", x.dataset.m === m));
   $("#modeHint").textContent = m === "b2b" ? "Apollo searches for people by job title." : "Apify searches Google Maps in your city.";
+  $("#cityBox").classList.toggle("hidden", m === "b2b");
   document.querySelectorAll("#countSeg button").forEach((x) => { x.disabled = m === "b2b" && +x.dataset.n > 5; });
   if (m === "b2b" && count > 5) setCount(5);
   showTimes();
@@ -457,6 +460,7 @@ function choose(i) {
   document.querySelectorAll(".chip").forEach((el) => el.classList.toggle("sel", +el.dataset.i === i));
   setMode(pick.mode);
 }
+$("#city2").oninput = () => { $("#city").value = $("#city2").value; };
 $("#custom").oninput = () => { if ($("#custom").value.trim()) { pick = null; document.querySelectorAll(".chip").forEach((el) => el.classList.remove("sel")); } };
 document.querySelectorAll("#modeSeg button").forEach((x) => x.onclick = () => setMode(x.dataset.m));
 document.querySelectorAll("#countSeg button").forEach((x) => x.onclick = () => !x.disabled && setCount(+x.dataset.n));
@@ -471,7 +475,7 @@ $("#runBtn").onclick = async () => {
   if (!pick && !custom) { $("#err2").textContent = "Pick a customer type or describe one."; return; }
   b.disabled = true; b.innerHTML = '<span class="spin"></span> Starting...';
   const { ok, d } = await api("start-run", {
-    business_name: biz.business_name, business_summary: biz.summary, location: $("#city").value,
+    business_name: biz.business_name, business_summary: biz.summary, location: $("#city2").value.trim() || $("#city").value,
     mode, count, customer: pick || {}, custom_customer: custom,
   });
   b.disabled = false; b.textContent = "Find my leads";
