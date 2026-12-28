@@ -99,6 +99,6 @@ Deno.serve(async (req) => {
     await db(`runs?id=eq.${id}&status=eq.running`, { method: "PATCH", body: JSON.stringify({ status: "failed", step: "failed", message: msg, finished_at: new Date().toISOString() }) });
     run = { ...run, status: "failed", step: "failed", message: msg };
   }
-  const leads = await (await db(`found_leads?run_id=eq.${id}&select=${LEAD_COLS}&order=score.desc.nullslast,position.asc`)).json();
+  const leads = await (await db(`found_leads?run_id=eq.${id}&email=not.is.null&email=neq.&select=${LEAD_COLS}&order=score.desc.nullslast,position.asc`)).json();
   return json({ ok: true, run, leads });
 });

@@ -81,7 +81,7 @@
         "actorId": "nwua9Gu5YrADL7ZDj",
         "runSync": true,
         "timeout": 240,
-        "memory": 1024,
+        "memory": 4096,
         "maxTotalChargeUsd": 0.5,
         "inputBodynwua9Gu5YrADL7ZDj": "{{1.apify_input}}"
        },
@@ -168,12 +168,51 @@
         "datasetId": "{{ifempty(10.defaultDatasetId; 10.data.defaultDatasetId)}}",
         "type": "clean",
         "format": "json",
-        "limit": "{{1.count}}",
+        "limit": "30",
         "offset": 0
        },
        "metadata": {
         "designer": {
          "x": 1800,
+         "y": -150
+        }
+       }
+      },
+      {
+       "id": 50,
+       "module": "builtin:BasicAggregator",
+       "version": 1,
+       "parameters": {
+        "feeder": 12
+       },
+       "mapper": {
+        "t": "{{12.title}}",
+        "c": "{{12.categoryName}}",
+        "em": "{{first(12.emails)}}",
+        "p": "{{12.phone}}",
+        "w": "{{12.website}}",
+        "a": "{{12.address}}",
+        "r": "{{12.totalScore}}",
+        "e": "{{if(first(12.emails); 1; 0)}}"
+       },
+       "metadata": {
+        "designer": {
+         "x": 1950,
+         "y": -300
+        }
+       }
+      },
+      {
+       "id": 51,
+       "module": "builtin:BasicFeeder",
+       "version": 1,
+       "parameters": {},
+       "mapper": {
+        "array": "{{slice(sort(50.array; \"desc\"; \"e\"); 0; 1.count)}}"
+       },
+       "metadata": {
+        "designer": {
+         "x": 2050,
          "y": -150
         }
        }
@@ -186,7 +225,7 @@
         "__IMTCONN__": 14346139
        },
        "mapper": {
-        "email": "{{first(12.emails)}}"
+        "email": "{{51.em}}"
        },
        "onerror": [
         {
@@ -218,22 +257,22 @@
        "module": "builtin:BasicAggregator",
        "version": 1,
        "parameters": {
-        "feeder": 12
+        "feeder": 51
        },
        "mapper": {
-        "name": "{{12.title}}",
+        "name": "{{51.t}}",
         "first_name": "",
         "last_name": "",
-        "title": "{{12.categoryName}}",
-        "company": "{{12.title}}",
-        "email": "{{first(12.emails)}}",
+        "title": "{{51.c}}",
+        "company": "{{51.t}}",
+        "email": "{{51.em}}",
         "email_status": "{{13.status}}",
-        "phone": "{{12.phone}}",
-        "website": "{{12.website}}",
-        "address": "{{12.address}}",
-        "rating": "{{12.totalScore}}",
+        "phone": "{{51.p}}",
+        "website": "{{51.w}}",
+        "address": "{{51.a}}",
+        "rating": "{{51.r}}",
         "linkedin_url": "",
-        "line": "{{12.title}} | {{12.categoryName}} | {{12.address}} | rating {{ifempty(12.totalScore; \"none\")}} | website {{ifempty(12.website; \"none\")}} | email {{ifempty(first(12.emails); \"none\")}} ({{13.status}})"
+        "line": "{{51.t}} | {{51.c}} | {{51.a}} | rating {{ifempty(51.r; \"none\")}} | website {{ifempty(51.w; \"none\")}} | email {{ifempty(51.em; \"none\")}} ({{13.status}})"
        },
        "metadata": {
         "designer": {

@@ -74,7 +74,7 @@ const TOOLS = [
 ];
 
 async function callTool(run: string, name: string, args: Record<string, unknown>) {
-  const base = `found_leads?run_id=eq.${run}`;
+  const base = `found_leads?run_id=eq.${run}&email=not.is.null&email=neq.`; // only leads you can email
   switch (name) {
     case "run_overview": {
       const r = (await db(`runs?id=eq.${run}&select=business_name,business_summary,customer,location,mode,lead_count,status,found`))[0];
