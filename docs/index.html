@@ -402,7 +402,7 @@ const SAYS = {
 };
 
 /* ---------- step 1 ---------- */
-let biz = null, pick = null, count = 5, runId = null, poll = null, t0 = 0, timer = null, lastLeads = [];
+let biz = null, pick = null, count = 5, runId = null, poll = null, t0 = 0, timer = null, lastLeads = [], curBiz = "";
 function setStep(n) {
   ["s1", "s2", "s3"].forEach((id, i) => { const el = $("#" + id); el.className = i + 1 === n ? "on" : i + 1 < n ? "ok" : ""; });
   $("#step1").classList.toggle("hidden", n !== 1);
@@ -516,6 +516,7 @@ async function check() {
     $("#resActs").classList.remove("hidden");
     return;
   }
+  curBiz = r.business_name || curBiz;
   const key = STEP_MAP[r.step] || "make";
   lightUp(key, SAYS[key](r));
   if (d.leads?.length) renderLeads(d.leads);
@@ -531,7 +532,17 @@ function emailBadge(l) {
   if (!l.email) return '<span class="badge none">no email</span>';
   return l.email_status === "valid" ? '<span class="badge valid">email checked</span>' : `<span class="badge other">${esc(l.email_status || "unchecked")}</span>`;
 }
+// Every email ends with "Best regards," on its own line and the business name typed in step 1 under it.
+function fixSignoff(text, name) {
+  if (!text) return text;
+  let body = text.replace(/\s+$/, "");
+  // Cut an old sign-off only when it closes the email: "regards", then at most a name, nothing else.
+  const m = body.match(/(best |warm |kind )?regards,?[^\n.?!]{0,60}(\n[^\n.?!]{0,60})?$/i);
+  if (m && m.index > 0) body = body.slice(0, m.index).replace(/[\s,]+$/, "");
+  return body + "\n\nBest regards,\n" + (name || "");
+}
 function renderLeads(leads) {
+  leads.forEach((l) => { if (l.draft_email) l.draft_email = fixSignoff(l.draft_email, curBiz); });
   lastLeads = leads;
   $("#leads").innerHTML = leads.map((l, i) => `
     <div class="lead-c" style="animation-delay:${i * 40}ms">
@@ -554,6 +565,7 @@ function renderLeads(leads) {
   });
 }
 function finish(leads, r) {
+  curBiz = r.business_name || curBiz;
   renderLeads(leads);
   const hot = leads.filter((l) => (l.score ?? 0) >= 70).length;
   const sf = leads.filter((l) => l.salesforce_id).length;
