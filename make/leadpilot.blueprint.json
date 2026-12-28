@@ -156,7 +156,7 @@
                 "__IMTCONN__": 14346391
               },
               "mapper": {
-                "datasetId": "{{10.data.defaultDatasetId}}",
+                "datasetId": "{{ifempty(10.defaultDatasetId; 10.data.defaultDatasetId)}}",
                 "type": "clean",
                 "format": "json",
                 "limit": "{{1.count}}",
@@ -305,7 +305,7 @@
               "version": 1,
               "parameters": {},
               "mapper": {
-                "array": "{{%d.array}}"
+                "array": "{{14.array}}"
               },
               "metadata": {
                 "designer": {
@@ -480,32 +480,6 @@
                 "qs": [],
                 "body": "{{1.apollo_search}}"
               },
-              "metadata": {
-                "designer": {
-                  "x": 900,
-                  "y": 300
-                }
-              }
-            },
-            {
-              "id": 31,
-              "module": "apollo:makeApiCall",
-              "version": 1,
-              "parameters": {
-                "__IMTCONN__": 14345978
-              },
-              "mapper": {
-                "url": "/api/v1/people/bulk_match",
-                "method": "POST",
-                "headers": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "qs": [],
-                "body": "{\"reveal_personal_emails\": false, \"details\": [{\"id\": \"{{join(slice(map(30.body.people; \"id\"); 0; 10); \"\\\"}, {\\\"id\\\": \\\"\")}}\"}]}"
-              },
               "onerror": [
                 {
                   "id": 130,
@@ -519,13 +493,13 @@
                     "method": "post",
                     "contentType": "json",
                     "inputMethod": "jsonString",
-                    "jsonStringBodyContent": "{\"run_id\": \"{{1.run_id}}\", \"step\": \"failed\", \"message\": \"Apollo found nobody for these job titles\"}",
+                    "jsonStringBodyContent": "{\"run_id\": \"{{1.run_id}}\", \"step\": \"failed\", \"message\": \"Apollo search did not work\"}",
                     "parseResponse": false,
                     "stopOnHttpError": false
                   },
                   "metadata": {
                     "designer": {
-                      "x": 1200,
+                      "x": 900,
                       "y": 0
                     }
                   }
@@ -544,7 +518,7 @@
               ],
               "metadata": {
                 "designer": {
-                  "x": 1500,
+                  "x": 1200,
                   "y": 300
                 }
               }
@@ -567,6 +541,21 @@
               },
               "metadata": {
                 "designer": {
+                  "x": 1500,
+                  "y": 300
+                }
+              }
+            },
+            {
+              "id": 31,
+              "module": "builtin:BasicFeeder",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "array": "{{slice(30.body.people; 0; 10)}}"
+              },
+              "metadata": {
+                "designer": {
                   "x": 1800,
                   "y": 300
                 }
@@ -574,12 +563,41 @@
             },
             {
               "id": 33,
-              "module": "builtin:BasicFeeder",
+              "module": "apollo:makeApiCall",
               "version": 1,
-              "parameters": {},
-              "mapper": {
-                "array": "{{31.body.matches}}"
+              "parameters": {
+                "__IMTCONN__": 14345978
               },
+              "mapper": {
+                "url": "/api/v1/people/match",
+                "method": "POST",
+                "headers": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "qs": [],
+                "body": "{\"id\": \"{{31.id}}\", \"reveal_personal_emails\": false}"
+              },
+              "onerror": [
+                {
+                  "id": 133,
+                  "module": "builtin:Resume",
+                  "version": 1,
+                  "parameters": {},
+                  "mapper": {
+                    "body": "{}",
+                    "statusCode": 200
+                  },
+                  "metadata": {
+                    "designer": {
+                      "x": 1800,
+                      "y": 900
+                    }
+                  }
+                }
+              ],
               "metadata": {
                 "designer": {
                   "x": 2100,
@@ -595,7 +613,7 @@
                 "__IMTCONN__": 14346139
               },
               "mapper": {
-                "email": "{{33.email}}"
+                "email": "{{33.body.person.email}}"
               },
               "onerror": [
                 {
@@ -627,22 +645,22 @@
               "module": "builtin:BasicAggregator",
               "version": 1,
               "parameters": {
-                "feeder": 33
+                "feeder": 31
               },
               "mapper": {
-                "name": "{{33.first_name}} {{33.last_name}}",
-                "first_name": "{{33.first_name}}",
-                "last_name": "{{33.last_name}}",
-                "title": "{{33.title}}",
-                "company": "{{33.organization.name}}",
-                "email": "{{33.email}}",
+                "name": "{{ifempty(33.body.person.name; 31.first_name)}}",
+                "first_name": "{{ifempty(33.body.person.first_name; 31.first_name)}}",
+                "last_name": "{{ifempty(33.body.person.last_name; 31.last_name_obfuscated)}}",
+                "title": "{{ifempty(33.body.person.title; 31.title)}}",
+                "company": "{{ifempty(33.body.person.organization.name; 31.organization.name)}}",
+                "email": "{{33.body.person.email}}",
                 "email_status": "{{34.status}}",
                 "phone": "",
-                "website": "{{33.organization.website_url}}",
-                "address": "{{33.city}}, {{33.country}}",
+                "website": "{{33.body.person.organization.website_url}}",
+                "address": "{{33.body.person.city}}, {{33.body.person.country}}",
                 "rating": "",
-                "linkedin_url": "{{33.linkedin_url}}",
-                "line": "{{33.first_name}} {{33.last_name}} | {{33.title}} at {{33.organization.name}} ({{ifempty(33.organization.estimated_num_employees; \"?\")}} people, {{33.organization.industry}}) | {{33.city}} | email {{ifempty(33.email; \"none\")}} ({{34.status}})"
+                "linkedin_url": "{{33.body.person.linkedin_url}}",
+                "line": "{{ifempty(33.body.person.name; 31.first_name)}} | {{ifempty(33.body.person.title; 31.title)}} at {{ifempty(33.body.person.organization.name; 31.organization.name)}} ({{ifempty(33.body.person.organization.estimated_num_employees; \"?\")}} people, {{33.body.person.organization.industry}}) | {{33.body.person.city}} | email {{ifempty(33.body.person.email; \"none\")}} ({{34.status}})"
               },
               "metadata": {
                 "designer": {
@@ -723,7 +741,7 @@
               "version": 1,
               "parameters": {},
               "mapper": {
-                "array": "{{%d.array}}"
+                "array": "{{35.array}}"
               },
               "metadata": {
                 "designer": {

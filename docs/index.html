@@ -3,484 +3,596 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LeadPilot: inbound lead router | Make + Apollo + Hunter + Groq + Supabase + HubSpot + Salesforce + Apify + Clay + MCP</title>
-<meta name="description" content="A live inbound lead router built only on free plans: Make, Apollo, Hunter, Groq, Supabase, HubSpot, Salesforce, Apify, Clay and an MCP server.">
-<meta property="og:title" content="LeadPilot">
-<meta property="og:description" content="Type a work email and watch 10 tools enrich, check, score and route it in seconds. Built by Utkarsh Kapoor.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%237c5cff'/><path d='M8 16h8l4-6M16 16l4 6M20 10h4M20 22h4' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round'/></svg>">
+<title>LeadPilot: find, check, score and route leads for any business</title>
+<meta name="description" content="Describe a business and LeadPilot finds real customers live: Apify or Apollo find them, Hunter checks emails, Groq scores them and writes the first email, Make runs it all, Supabase saves it, Salesforce gets every lead, and an MCP chat answers questions about them.">
+<meta property="og:title" content="LeadPilot by Utkarsh Kapoor">
+<meta property="og:description" content="Tell it your business. Watch 8 tools find, check, score and route real leads live.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%235b5bf6'/><path d='M9 22l6-12 3 7 5-9' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <style>
 :root{
-  --bg:#0b0d14; --panel:#121624; --panel2:#171c2e; --line:#252b42; --text:#e9ecf5; --muted:#9aa3bd; --faint:#6b7391;
-  --accent:#7c5cff; --accent2:#22d3ee; --hot:#ff6b4a; --warm:#f5b83d; --cool:#4ade80; --bad:#f87171;
-  --r:14px;
+  --bg:#f7f8fc; --card:#fff; --ink:#111527; --muted:#5b6380; --faint:#8a91ab; --line:#e4e7f2;
+  --brand:#5b5bf6; --brand2:#0ea5e9; --good:#16a34a; --warn:#d97706; --bad:#dc2626;
+  --make:#6d28d9; --apify:#16a34a; --apollo:#2563eb; --hunter:#ea580c; --groq:#f43f5e; --supabase:#10b981; --salesforce:#0ea5e9; --mcp:#7c3aed; --clay:#ca8a04;
+  --r:16px; --shadow:0 1px 2px rgba(17,21,39,.05),0 8px 30px rgba(17,21,39,.06);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Inter,Arial,sans-serif}
-a{color:var(--accent2);text-decoration:none}
-a:hover{text-decoration:underline}
-.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
-header.nav{position:sticky;top:0;z-index:20;background:rgba(11,13,20,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-header.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--text)}
-.brand i{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:inline-block}
-nav a{color:var(--muted);margin-left:18px;font-size:14px}
-nav a:hover{color:var(--text);text-decoration:none}
-.hero{padding:80px 0 40px;text-align:center;position:relative;overflow:hidden}
-.hero:before{content:"";position:absolute;inset:-200px 0 auto 0;height:520px;background:radial-gradient(600px 260px at 50% 40%,rgba(124,92,255,.28),transparent 70%),radial-gradient(400px 200px at 70% 60%,rgba(34,211,238,.14),transparent 70%);pointer-events:none}
-.pill{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);border:1px solid var(--line);background:var(--panel);padding:6px 12px;border-radius:999px}
-.pill b{color:var(--cool)}
-h1{font-size:clamp(34px,6vw,60px);line-height:1.05;margin:18px 0 14px;letter-spacing:-.02em}
-h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{font-size:clamp(16px,2.2vw,20px);color:var(--muted);max-width:760px;margin:0 auto}
-.cta{display:flex;gap:12px;justify-content:center;margin-top:28px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:10px;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;font-size:15px}
-.btn:hover{text-decoration:none;border-color:#3a4366}
-.btn.primary{background:linear-gradient(135deg,var(--accent),#5b8cff);border:0;color:#fff}
-.btn:disabled{opacity:.55;cursor:not-allowed}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:46px auto 0;max-width:860px}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
-.stat b{display:block;font-size:28px}
-.stat span{color:var(--muted);font-size:13px}
-section{padding:64px 0;border-top:1px solid var(--line)}
-h2{font-size:clamp(24px,3.5vw,34px);margin:0 0 8px;letter-spacing:-.01em}
-.sub{color:var(--muted);margin:0 0 28px;max-width:720px}
-.tools{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
-.tool{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px}
-.tool b{display:block;font-size:15px}
-.tool small{color:var(--muted);font-size:13px;line-height:1.4;display:block;margin-top:4px}
-.tool .tag{font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em}
-.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin-top:8px}
-.step{flex:1 1 130px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;position:relative}
-.step .n{font-size:11px;color:var(--faint)}
-.step b{display:block;font-size:14px}
-.step small{color:var(--muted);font-size:12.5px}
-.arrow{align-self:center;color:var(--faint);font-size:18px}
-.branch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.grid2{display:grid;grid-template-columns:1.05fr 1fr;gap:20px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px}
-label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
-input,textarea{width:100%;background:#0e1220;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:12px 14px;font-size:15px;font-family:inherit}
-input:focus,textarea:focus{outline:2px solid rgba(124,92,255,.5);border-color:transparent}
-.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.note{font-size:12.5px;color:var(--faint);margin-top:10px}
-.checks{list-style:none;padding:0;margin:0}
-.checks li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line);color:var(--muted);font-size:14px}
-.checks li:last-child{border-bottom:0}
-.dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none;margin-top:1px;display:grid;place-items:center;font-size:12px}
-.checks li.run .dot{border-color:var(--accent);border-top-color:transparent;animation:spin .8s linear infinite}
-.checks li.ok{color:var(--text)}
-.checks li.ok .dot{background:var(--cool);border-color:var(--cool);color:#06210f}
-.checks li.skip .dot{background:var(--line)}
-@keyframes spin{to{transform:rotate(360deg)}}
-.result{margin-top:16px;display:none}
-.kv{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;font-size:14px}
-.kv dt{color:var(--faint)}
-.kv dd{margin:0}
-.score{display:flex;align-items:center;gap:14px;margin:6px 0 14px}
-.ring{--p:0;width:74px;height:74px;border-radius:50%;background:conic-gradient(var(--c,var(--accent)) calc(var(--p)*1%),#22283d 0);display:grid;place-items:center;flex:none}
-.ring b{width:58px;height:58px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-size:20px}
-.badge{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin:2px 4px 2px 0}
-.badge.hot{color:var(--hot);border-color:rgba(255,107,74,.4)}
-.badge.ok{color:var(--cool);border-color:rgba(74,222,128,.35)}
-.badge.warn{color:var(--warm);border-color:rgba(245,184,61,.35)}
-.badge.bad{color:var(--bad);border-color:rgba(248,113,113,.35)}
-.err{color:var(--bad);font-size:14px;margin-top:10px}
-.chat{display:flex;flex-direction:column;height:430px}
-.msgs{flex:1;overflow:auto;padding-right:4px}
-.msg{max-width:88%;margin:8px 0;padding:10px 13px;border-radius:12px;font-size:14.5px;white-space:pre-wrap}
-.msg.me{margin-left:auto;background:#2a2360;border:1px solid #3b3180}
-.msg.bot{background:var(--panel2);border:1px solid var(--line)}
-.msg .via{display:block;font-size:11.5px;color:var(--faint);margin-top:6px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-.chip{font-size:12.5px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:999px;padding:5px 11px;cursor:pointer}
-.chip:hover{color:var(--text)}
-.ask{display:flex;gap:8px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Inter,Arial,sans-serif}
+a{color:var(--brand)}
+.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+header.nav{position:sticky;top:0;z-index:30;background:rgba(247,248,252,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--ink);text-decoration:none;font-size:18px}
+.brand i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:inline-grid;place-items:center;color:#fff;font-style:normal;font-size:15px}
+nav a{color:var(--muted);margin-left:20px;font-size:14px;text-decoration:none;font-weight:500}
+nav a:hover{color:var(--ink)}
+@media(max-width:760px){nav a.hide-sm{display:none}}
+
+.hero{padding:64px 0 30px;text-align:center}
+.pill{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);border:1px solid var(--line);background:#fff;padding:6px 12px;border-radius:999px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 4px rgba(22,163,74,.15)}
+h1{font-size:clamp(34px,6vw,62px);line-height:1.04;margin:18px 0 14px;letter-spacing:-.025em}
+h1 span{background:linear-gradient(90deg,var(--brand),var(--brand2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(16px,2.2vw,20px);color:var(--muted);max-width:780px;margin:0 auto}
+.cta{display:flex;gap:12px;justify-content:center;margin-top:26px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:12px;font-weight:650;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;font-size:15px;text-decoration:none;transition:.15s}
+.btn:hover{border-color:#c9cee3;transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(135deg,var(--brand),#4f8cf7);border:0;color:#fff;box-shadow:0 8px 20px rgba(91,91,246,.25)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:10px}
+
+/* pipeline */
+.pipe{position:relative;margin:40px auto 0;background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:26px 18px 18px}
+.pipe-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 6px 14px;flex-wrap:wrap}
+.pipe-title b{font-size:15px}
+.pipe-title span{font-size:13px;color:var(--muted)}
+.nodes{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;position:relative}
+@media(max-width:900px){.nodes{grid-template-columns:repeat(2,1fr)}}
+.node{position:relative;border:1.5px solid var(--line);border-radius:16px;padding:14px 10px 12px;text-align:center;background:#fff;transition:.35s;min-height:150px}
+.node .ic{width:46px;height:46px;border-radius:13px;margin:0 auto 8px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:17px;background:var(--c);opacity:.95}
+.node b{display:block;font-size:14px}
+.node small{display:block;color:var(--muted);font-size:12px;line-height:1.35;margin-top:3px}
+.node .st{display:block;margin-top:8px;font-size:11.5px;font-weight:650;color:var(--faint);text-transform:uppercase;letter-spacing:.05em}
+.node.active{border-color:var(--c);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 16%,transparent),0 10px 30px color-mix(in srgb,var(--c) 22%,transparent);transform:translateY(-3px)}
+.node.active .st{color:var(--c)}
+.node.active .ic{animation:pulse 1.1s ease-in-out infinite}
+.node.done{border-color:color-mix(in srgb,var(--c) 45%,var(--line))}
+.node.done .st{color:var(--good)}
+.node.off{opacity:.38}
+@keyframes pulse{50%{transform:scale(1.09)}}
+.split{display:flex;gap:6px;justify-content:center;margin-top:2px}
+.split .ic{width:36px;height:36px;font-size:14px;border-radius:11px;margin:0 0 6px}
+.track{height:6px;border-radius:9px;background:var(--line);margin:18px 6px 6px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--brand2));transition:width .6s}
+.say{margin:10px 6px 0;font-size:14.5px;color:var(--ink);min-height:22px}
+.say em{color:var(--muted);font-style:normal}
+
+section{padding:64px 0}
+section.alt{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+h2{font-size:clamp(25px,3.6vw,36px);margin:0 0 8px;letter-spacing:-.015em}
+.sub{color:var(--muted);margin:0 0 28px;max-width:760px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:22px}
+
+/* wizard */
+.steps{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.steps span{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--faint);background:#fff;font-weight:600}
+.steps span.on{color:#fff;background:var(--brand);border-color:var(--brand)}
+.steps span.ok{color:var(--good);border-color:#bbf7d0;background:#f0fdf4}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px;font-weight:600}
+input,textarea,select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#fbfbfe;color:var(--ink);font:inherit;outline:none}
+textarea{min-height:84px;resize:vertical}
+input:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 4px rgba(91,91,246,.12)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:720px){.row{grid-template-columns:1fr}}
+.or{text-align:center;color:var(--faint);font-size:13px;margin:6px 0 -4px}
+.err{color:var(--bad);font-size:14px;margin-top:10px;min-height:20px}
+.biz{display:flex;gap:14px;align-items:flex-start;background:#f5f6ff;border:1px solid #e0e2ff;border-radius:14px;padding:14px;margin:4px 0 16px}
+.biz b{display:block}
+.biz p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.chips{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(max-width:720px){.chips{grid-template-columns:1fr}}
+.chip{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;background:#fff;text-align:left;font:inherit;color:inherit;transition:.15s}
+.chip:hover{border-color:#c9cee3}
+.chip.sel{border-color:var(--brand);box-shadow:0 0 0 4px rgba(91,91,246,.12)}
+.chip b{font-size:15px}
+.chip small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:2px}
+.tag.b2c{background:#dcfce7;color:#166534}
+.tag.b2b{background:#dbeafe;color:#1e40af}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:10px 16px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--brand);color:#fff}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+.hint{font-size:13px;color:var(--faint);margin-top:6px}
+
+/* results */
+.sumline{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 16px}
+.sumline div{background:#f5f6ff;border:1px solid #e0e2ff;border-radius:12px;padding:10px 14px}
+.sumline b{font-size:20px;display:block}
+.sumline span{font-size:12.5px;color:var(--muted)}
+.leads{display:grid;gap:10px}
+.lead-c{border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;background:#fff;animation:pop .4s ease both}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.score{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff}
+.lead-c h4{margin:0;font-size:16px}
+.lead-c .meta{font-size:13px;color:var(--muted);margin-top:2px;word-break:break-word}
+.lead-c .why{font-size:14px;margin-top:4px}
+.badge{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px}
+.badge.valid{background:#dcfce7;color:#166534}
+.badge.other{background:#fef3c7;color:#92400e}
+.badge.none{background:#f1f5f9;color:#475569}
+.draft{grid-column:1/-1;background:#fafaff;border:1px dashed #d9dbf7;border-radius:12px;padding:12px 14px;font-size:14px;white-space:pre-wrap;display:none}
+.lead-c.open .draft{display:block}
+@media(max-width:620px){.lead-c{grid-template-columns:52px 1fr}.lead-c .acts{grid-column:1/-1}}
+
+/* chat */
+.chat{display:grid;gap:10px}
+.msgs{min-height:120px;max-height:380px;overflow:auto;display:grid;gap:8px;padding:4px}
+.m{padding:10px 14px;border-radius:14px;max-width:86%;white-space:pre-wrap;font-size:14.5px}
+.m.u{background:var(--brand);color:#fff;justify-self:end;border-bottom-right-radius:4px}
+.m.b{background:#f1f3fb;justify-self:start;border-bottom-left-radius:4px}
+.m.b small{display:block;color:var(--faint);font-size:11.5px;margin-top:6px}
+.qs{display:flex;gap:8px;flex-wrap:wrap}
+.qs button{border:1px solid #d9dbf7;background:#f5f6ff;color:#3730a3;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+.qs button:hover{background:#eceeff}
+.chatrow{display:flex;gap:8px}
+
+/* tools */
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:900px){.tools{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.tools{grid-template-columns:1fr}}
+.tool{border:1px solid var(--line);border-radius:var(--r);padding:18px;background:#fff;position:relative;overflow:hidden}
+.tool:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.tool .top{display:flex;align-items:center;gap:10px}
+.tool .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:800;background:var(--c)}
+.tool b{font-size:16px}
+.tool .role{font-size:12px;color:var(--faint);font-weight:650;text-transform:uppercase;letter-spacing:.05em}
+.tool p{margin:10px 0 0;font-size:14.5px}
+.tool p.why{color:var(--muted);font-size:13.5px;margin-top:6px}
+
 table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--faint);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
-td small{color:var(--muted)}
-.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.empty{color:var(--faint);padding:22px;text-align:center}
-.gif{border:1px solid var(--line);border-radius:var(--r);max-width:100%;display:block;margin-top:18px}
-.limits td:first-child{font-weight:600}
-footer{padding:36px 0 60px;color:var(--faint);font-size:14px;border-top:1px solid var(--line)}
-footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-@media (max-width:900px){.tools{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.arrow{display:none}nav a.hide-sm{display:none}}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:650;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+.gif{width:100%;border-radius:14px;border:1px solid var(--line);margin-top:14px}
+.muted{color:var(--muted)}
+footer{padding:36px 0;color:var(--muted);font-size:14px;text-align:center}
+.hidden{display:none!important}
+.spin{width:16px;height:16px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
-
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="#top"><i></i>LeadPilot</a>
+    <a class="brand" href="#top"><i>&#10148;</i>LeadPilot</a>
     <nav>
-      <a href="#demo">Live demo</a>
-      <a href="#chat">Ask the pipeline</a>
-      <a class="hide-sm" href="#weekly">Hiring companies</a>
-      <a class="hide-sm" href="#how">How it works</a>
+      <a href="#try">Try it</a>
+      <a href="#how" class="hide-sm">How it works</a>
+      <a href="#clay" class="hide-sm">Clay research</a>
       <a id="ghNav" href="#">GitHub</a>
     </nav>
   </div>
 </header>
 
 <main id="top">
-  <div class="hero">
-    <div class="wrap">
-      <span class="pill"><b>&#9679;</b> Live demo &middot; built only on free plans &middot; &#8377;0 to run</span>
-      <h1>Every inbound lead,<br><span>enriched, checked, scored and routed</span><br>in seconds.</h1>
-      <p class="lead">Type a work email. Make sends it through Apollo, Hunter and a Groq AI score, saves it in Supabase, and routes it to HubSpot, plus Salesforce if it is hot. An MCP server lets you ask the pipeline questions in plain English.</p>
-      <div class="cta">
-        <a class="btn primary" href="#demo">Try it with your email</a>
-        <a class="btn" href="#chat">Ask the pipeline</a>
-        <a class="btn" id="ghBtn" href="#">View the code</a>
+<div class="hero wrap">
+  <span class="pill"><span class="dot"></span>Live demo, built only on free plans</span>
+  <h1>Tell it your business.<br><span>It finds your customers.</span></h1>
+  <p class="lead">Describe any business or paste its website. LeadPilot works out who should buy from it, finds real leads live, checks their emails, scores each one, writes the first email and puts them all in Salesforce.</p>
+  <div class="cta">
+    <a class="btn primary" href="#try">Try it live</a>
+    <button class="btn" id="sampleBtn" type="button">Watch a sample run</button>
+    <a class="btn" id="ghBtn" href="#">View the code</a>
+  </div>
+
+  <div class="pipe" id="pipe">
+    <div class="pipe-title"><b id="pipeHead">The workflow, one tool at a time</b><span id="pipeTimer">8 tools, 1 Make flow</span></div>
+    <div class="nodes">
+      <div class="node" data-k="groq1" style="--c:var(--groq)"><div class="ic">G</div><b>Groq AI</b><small>Reads your business and suggests customers</small><span class="st">Ready</span></div>
+      <div class="node" data-k="make" style="--c:var(--make)"><div class="ic">M</div><b>Make</b><small>Runs every step in one flow</small><span class="st">Ready</span></div>
+      <div class="node" data-k="find" style="--c:var(--apify)"><div class="split"><div class="ic" style="background:var(--apify)">Ap</div><div class="ic" style="background:var(--apollo)">Ao</div></div><b>Apify or Apollo</b><small>Apify: local places. Apollo: people at companies</small><span class="st">Ready</span></div>
+      <div class="node" data-k="hunter" style="--c:var(--hunter)"><div class="ic">H</div><b>Hunter</b><small>Checks each email is real</small><span class="st">Ready</span></div>
+      <div class="node" data-k="groq2" style="--c:var(--groq)"><div class="ic">G</div><b>Groq AI</b><small>Scores each lead and writes the first email</small><span class="st">Ready</span></div>
+      <div class="node" data-k="save" style="--c:var(--salesforce)"><div class="split"><div class="ic" style="background:var(--salesforce)">Sf</div><div class="ic" style="background:var(--supabase)">Sb</div></div><b>Salesforce + Supabase</b><small>Every lead into the CRM and the database</small><span class="st">Ready</span></div>
+      <div class="node" data-k="mcp" style="--c:var(--mcp)"><div class="ic">AI</div><b>MCP chat</b><small>Ask questions about your leads</small><span class="st">Ready</span></div>
+    </div>
+    <div class="track"><i id="bar"></i></div>
+    <div class="say" id="say"><em>Start a search below and each tool lights up while it works.</em></div>
+  </div>
+</div>
+
+<section id="try" class="alt">
+  <div class="wrap">
+    <h2>Try it with your own business</h2>
+    <p class="sub">Three short steps. Real searches, real results, usually ready in one to three minutes.</p>
+    <div class="steps"><span id="s1" class="on">1. Your business</span><span id="s2">2. Who you want</span><span id="s3">3. Live results</span></div>
+
+    <div class="card" id="step1">
+      <div class="row">
+        <div><label for="site">Your website</label><input id="site" placeholder="yourbusiness.com" autocomplete="off"></div>
+        <div><label for="city">City</label><input id="city" placeholder="Gwalior, India" autocomplete="off"></div>
       </div>
-      <div class="stats">
-        <div class="stat"><b id="sTotal">-</b><span>leads processed</span></div>
-        <div class="stat"><b id="sHot">-</b><span>hot leads (70+)</span></div>
-        <div class="stat"><b id="sAvg">-</b><span>average fit score</span></div>
-        <div class="stat"><b id="sHiring">-</b><span>hiring companies this week</span></div>
+      <p class="or">or</p>
+      <label for="desc">Describe your business in a sentence or two</label>
+      <textarea id="desc" placeholder="Example: A family restaurant in Gwalior with a party hall for 80 guests. We also cater for events."></textarea>
+      <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+        <button class="btn primary" id="analyzeBtn" type="button">Read my business</button>
+        <button class="btn" id="exampleBtn" type="button">Use an example</button>
+      </div>
+      <div class="err" id="err1"></div>
+    </div>
+
+    <div class="card hidden" id="step2">
+      <div class="biz"><div style="font-size:26px">&#127970;</div><div><b id="bizName"></b><p id="bizSum"></p></div></div>
+      <label>Pick the customers you want (suggested by Groq from your business)</label>
+      <div class="chips" id="chips"></div>
+      <label for="custom">Or describe your own customer</label>
+      <input id="custom" placeholder="Example: wedding planners, or HR managers at IT companies">
+      <div class="row" style="margin-top:6px">
+        <div>
+          <label>Where to look</label>
+          <div class="seg" id="modeSeg"><button type="button" data-m="b2c" class="on">B2C: local places (Apify)</button><button type="button" data-m="b2b">B2B: people (Apollo)</button></div>
+          <div class="hint" id="modeHint">Apify searches Google Maps in your city.</div>
+        </div>
+        <div>
+          <label>How many leads</label>
+          <div class="seg" id="countSeg"><button type="button" data-n="5" class="on">5</button><button type="button" data-n="10">10</button><button type="button" data-n="20">20</button><button type="button" data-n="25">25</button></div>
+          <div class="hint">B2B stops at 10, because each Apollo email uses a free credit.</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
+        <button class="btn primary" id="runBtn" type="button">Find my leads</button>
+        <button class="btn" id="backBtn" type="button">Back</button>
+      </div>
+      <div class="err" id="err2"></div>
+    </div>
+
+    <div class="card hidden" id="step3">
+      <div id="runHead" style="font-weight:700;font-size:18px">Working on it...</div>
+      <p class="muted" id="runSub" style="margin:4px 0 0">Watch the workflow at the top of the page light up step by step.</p>
+      <div class="sumline hidden" id="sumline"></div>
+      <div class="leads" id="leads"></div>
+      <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap" id="resActs" class="hidden">
+        <button class="btn" id="csvBtn" type="button">Download CSV</button>
+        <button class="btn" id="againBtn" type="button">New search</button>
+      </div>
+
+      <div class="chat hidden" id="chat" style="margin-top:26px">
+        <div style="font-weight:700">Ask about your leads <span class="tag b2b">Groq + MCP</span></div>
+        <div class="muted" style="font-size:13.5px">Groq answers by calling LeadPilot's own MCP server, which reads only this search's leads.</div>
+        <div class="qs" id="qs">
+          <button type="button">Which three should I call first?</button>
+          <button type="button">Which leads have no email?</button>
+          <button type="button">Write a follow-up for the top lead</button>
+          <button type="button">Give me a short summary of this search</button>
+        </div>
+        <div class="msgs" id="msgs"></div>
+        <div class="chatrow"><input id="q" placeholder="Ask anything about these leads" maxlength="300"><button class="btn primary" id="askBtn" type="button">Ask</button></div>
       </div>
     </div>
   </div>
+</section>
 
-  <section id="how">
-    <div class="wrap">
-      <h2>How it works</h2>
-      <p class="sub">Two Make scenarios, one database, one MCP server. Everything runs on free tiers with daily limits so the free credits can't be used up.</p>
-
-      <div class="card">
-        <div class="tag" style="font-size:12px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em">Flow 1 &middot; live, from the form below</div>
-        <div class="flow" style="margin-top:12px">
-          <div class="step"><span class="n">1</span><b>Web form</b><small>Name + work email</small></div><span class="arrow">&rarr;</span>
-          <div class="step"><span class="n">2</span><b>Make</b><small>Webhook starts the scenario</small></div><span class="arrow">&rarr;</span>
-          <div class="step"><span class="n">3</span><b>Apollo</b><small>Fills in title, company, size, industry</small></div><span class="arrow">&rarr;</span>
-          <div class="step"><span class="n">4</span><b>Hunter</b><small>Checks the email is real</small></div><span class="arrow">&rarr;</span>
-          <div class="step"><span class="n">5</span><b>Groq AI</b><small>Scores fit 0-100 with a reason</small></div><span class="arrow">&rarr;</span>
-          <div class="step"><span class="n">6</span><b>Route</b><small>HubSpot always. Salesforce if 70+</small></div><span class="arrow">&rarr;</span>
-          <div class="step"><span class="n">7</span><b>Supabase</b><small>Saves the lead, page shows result</small></div>
-        </div>
-      </div>
-
-      <div class="grid2" style="margin-top:20px">
-        <div class="card">
-          <div style="font-size:12px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em">Flow 2 &middot; every Monday</div>
-          <div class="flow" style="margin-top:12px">
-            <div class="step"><b>Apify</b><small>Scrapes job boards for growth and automation roles</small></div><span class="arrow">&rarr;</span>
-            <div class="step"><b>Make</b><small>Saves new hiring companies to Supabase</small></div><span class="arrow">&rarr;</span>
-            <div class="step"><b>Clay</b><small>Researches each company and writes a first line</small></div>
-          </div>
-        </div>
-        <div class="card">
-          <div style="font-size:12px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em">Chat &middot; ask the pipeline</div>
-          <div class="flow" style="margin-top:12px">
-            <div class="step"><b>Your question</b><small>"Show my hottest leads"</small></div><span class="arrow">&rarr;</span>
-            <div class="step"><b>Groq</b><small>Picks which tool to call</small></div><span class="arrow">&rarr;</span>
-            <div class="step"><b>MCP server</b><small>Reads live lead data from Supabase</small></div>
-          </div>
-        </div>
-      </div>
-
-      <h3 style="margin:36px 0 12px">The 10 tools</h3>
-      <div class="tools">
-        <div class="tool"><span class="tag">The conductor</span><b>Make</b><small>Runs both flows step by step: catches the form, calls each tool, decides where the lead goes, and starts the Monday job.</small></div>
-        <div class="tool"><span class="tag">Who is this?</span><b>Apollo</b><small>Looks up the email and fills in the person's job title, company, company size and industry.</small></div>
-        <div class="tool"><span class="tag">Is the email real?</span><b>Hunter</b><small>Checks the email address can receive mail: valid, risky or invalid.</small></div>
-        <div class="tool"><span class="tag">The judge</span><b>Groq AI</b><small>Reads everything found and gives the lead a 0-100 fit score with a one-line reason. Also answers the chat box.</small></div>
-        <div class="tool"><span class="tag">The memory</span><b>Supabase</b><small>The database that stores every lead and hiring company, and runs the small back-end that feeds this page.</small></div>
-        <div class="tool"><span class="tag">Marketing list</span><b>HubSpot</b><small>Every lead is saved here as a contact, marked "lead" or "sales qualified".</small></div>
-        <div class="tool"><span class="tag">Sales team</span><b>Salesforce</b><small>Only hot leads (score 70+) are created here, so sales only sees the best ones.</small></div>
-        <div class="tool"><span class="tag">The scout</span><b>Apify</b><small>Every Monday, collects 25 fresh job posts for growth and automation roles in India.</small></div>
-        <div class="tool"><span class="tag">The researcher</span><b>Clay</b><small>Researches each hiring company and writes a short summary and a personal opening line for outreach.</small></div>
-        <div class="tool"><span class="tag">AI's data door</span><b>MCP server</b><small>A small server that lets the AI read live lead data safely, so chat answers come from real records, never guesses.</small></div>
-      </div>
+<section id="how">
+  <div class="wrap">
+    <h2>What each tool does</h2>
+    <p class="sub">One Make flow connects everything. It splits into two lanes, B2C with Apify or B2B with Apollo, and both lanes run the same steps after that.</p>
+    <div class="tools">
+      <div class="tool" style="--c:var(--make)"><div class="top"><div class="ic">M</div><div><b>Make</b><div class="role">The conductor</div></div></div><p>Receives the job from the page and runs every step in order: find, check, score, save, send.</p><p class="why">One visual flow with two lanes, easy to read and change without code.</p></div>
+      <div class="tool" style="--c:var(--groq)"><div class="top"><div class="ic">G</div><div><b>Groq AI</b><div class="role">The brain</div></div></div><p>Reads the visitor's website, suggests who should buy, then scores every lead with a reason and writes a first email for each one.</p><p class="why">Very fast and has a free plan, so the demo stays free.</p></div>
+      <div class="tool" style="--c:var(--apify)"><div class="top"><div class="ic">Ap</div><div><b>Apify</b><div class="role">B2C finder</div></div></div><p>Searches Google Maps for real local places, like party planners in Gwalior, and visits their websites to pick up emails.</p><p class="why">Pay per result, cents per search, with $5 free each month.</p></div>
+      <div class="tool" style="--c:var(--apollo)"><div class="top"><div class="ic">Ao</div><div><b>Apollo</b><div class="role">B2B finder</div></div></div><p>Finds people at companies by job title, like HR managers, then gets their work emails.</p><p class="why">The best known B2B contact database, with a free plan.</p></div>
+      <div class="tool" style="--c:var(--hunter)"><div class="top"><div class="ic">H</div><div><b>Hunter</b><div class="role">Email checker</div></div></div><p>Checks every email before anyone writes to it: valid, risky or fake.</p><p class="why">Stops bounced emails from hurting the sender's reputation.</p></div>
+      <div class="tool" style="--c:var(--salesforce)"><div class="top"><div class="ic">Sf</div><div><b>Salesforce</b><div class="role">The sales CRM</div></div></div><p>Every lead becomes a Salesforce Lead with its score, rating (hot, warm, cold) and reason.</p><p class="why">The CRM most sales teams use.</p></div>
+      <div class="tool" style="--c:var(--supabase)"><div class="top"><div class="ic">Sb</div><div><b>Supabase</b><div class="role">The memory</div></div></div><p>Saves every search and lead, tracks which step is running for the live display, and runs the small back-end functions.</p><p class="why">A real Postgres database with a free plan.</p></div>
+      <div class="tool" style="--c:var(--mcp)"><div class="top"><div class="ic">AI</div><div><b>MCP server</b><div class="role">The AI's data door</div></div></div><p>LeadPilot's own MCP server lets Groq read the leads of your search, so the chat answers from real data, not guesses.</p><p class="why">MCP is the open standard that lets AI tools use outside data safely.</p></div>
+      <div class="tool" style="--c:var(--clay)"><div class="top"><div class="ic">Cl</div><div><b>Clay</b><div class="role">Deep researcher</div></div></div><p>Used separately for a deeper research run on a few leads. See the Clay section below.</p><p class="why">Clay's free plan has no API, so it runs by hand, not live.</p></div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section id="demo">
-    <div class="wrap">
-      <h2>Live demo</h2>
-      <p class="sub">Use your own work email. You'll see what each tool found. Personal emails like Gmail work too, but Apollo usually has nothing on them, so they score low.</p>
-      <div class="grid2">
-        <form class="card" id="leadForm" autocomplete="on">
-          <label for="name">Your name</label>
-          <input id="name" name="name" required maxlength="80" placeholder="Priya Raman">
-          <label for="email">Work email</label>
-          <input id="email" name="email" type="email" required maxlength="120" placeholder="priya@yourcompany.com">
-          <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
-          <div style="margin-top:16px"><button class="btn primary" id="go" type="submit">Route my lead &rarr;</button></div>
-          <p class="note">Limited to a few new leads a day to stay inside free plans. What you enter is saved in this demo's Supabase, HubSpot and Salesforce test accounts and used for nothing else.</p>
-          <div class="err" id="formErr"></div>
-        </form>
-        <div class="card">
-          <ul class="checks" id="checks">
-            <li data-k="make"><span class="dot"></span><span><b>Make</b> receives the form</span></li>
-            <li data-k="apollo"><span class="dot"></span><span><b>Apollo</b> looks up the person and company</span></li>
-            <li data-k="hunter"><span class="dot"></span><span><b>Hunter</b> checks the email</span></li>
-            <li data-k="groq"><span class="dot"></span><span><b>Groq</b> scores the fit</span></li>
-            <li data-k="route"><span class="dot"></span><span><b>Routing</b> to HubSpot / Salesforce</span></li>
-            <li data-k="db"><span class="dot"></span><span><b>Supabase</b> saves the record</span></li>
-          </ul>
-          <div class="result" id="result"></div>
-        </div>
-      </div>
-    </div>
-  </section>
+<section id="clay" class="alt">
+  <div class="wrap">
+    <h2>Deep research, done in Clay</h2>
+    <p class="sub">The live demo is the fast version. For the deep version, about ten leads from a LeadPilot search went through Clay, which looked up each company and wrote a personal opening line.</p>
+    <div id="clayBox" class="tablewrap"><div style="padding:18px" class="muted">The Clay research table appears here once the run is added.</div></div>
+    <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn sm hidden" id="clayCsv" href="clay/clay-research.csv" download>Download the Clay CSV</a></div>
+    <img class="gif hidden" id="clayGif" src="clay/clay-run.gif" alt="Recording of the Clay research run" loading="lazy">
+  </div>
+</section>
 
-  <section id="chat">
-    <div class="wrap">
-      <h2>Ask the pipeline</h2>
-      <p class="sub">Groq answers by calling this project's own MCP server, which reads the live lead data. It never shows emails.</p>
-      <div class="grid2">
-        <div class="card chat">
-          <div class="msgs" id="msgs">
-            <div class="msg bot">Hi! Ask me about the leads in this pipeline.<span class="via">Groq + MCP</span></div>
-          </div>
-          <div class="chips" id="chips">
-            <span class="chip">Show my hottest leads</span>
-            <span class="chip">How many leads went to Salesforce?</span>
-            <span class="chip">Any fintech leads?</span>
-            <span class="chip">Which companies are hiring this week?</span>
-          </div>
-          <form class="ask" id="askForm">
-            <input id="q" maxlength="300" placeholder="Ask about the leads..." autocomplete="off">
-            <button class="btn primary" id="askBtn" type="submit">Ask</button>
-          </form>
-        </div>
-        <div class="card">
-          <div class="row"><h3 style="margin:0">Latest leads</h3><span class="badge">names shortened</span></div>
-          <div class="tablewrap" style="border:0;background:transparent">
-            <table>
-              <thead><tr><th>Lead</th><th>Score</th><th>Sent to</th></tr></thead>
-              <tbody id="recent"><tr><td colspan="3" class="empty">Loading...</td></tr></tbody>
-            </table>
-          </div>
-          <p class="note">Rows marked "demo" are invented sample leads, so the chat has data on day one.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="weekly">
-    <div class="wrap">
-      <div class="row">
-        <div>
-          <h2>This week's hiring companies, researched in Clay</h2>
-          <p class="sub" style="margin:0">Apify finds companies hiring for growth and automation roles. Clay researches each one and writes a first line a seller could open with.</p>
-        </div>
-        <button class="btn" id="csvBtn" type="button" disabled>Download CSV</button>
-      </div>
-      <div class="tablewrap">
-        <table>
-          <thead><tr><th>Company</th><th>Hiring for</th><th>Clay research</th><th>First line</th></tr></thead>
-          <tbody id="hiring"><tr><td colspan="4" class="empty">Loading...</td></tr></tbody>
-        </table>
-      </div>
-      <img class="gif" id="clayGif" src="assets/clay-run.gif" alt="Recording of the weekly Clay research run" loading="lazy" onerror="this.remove()">
-    </div>
-  </section>
-
-  <section>
-    <div class="wrap">
-      <h2>Built to stay free</h2>
-      <p class="sub">Every tool runs on its free plan. These limits protect the credits.</p>
-      <div class="tablewrap">
-        <table class="limits">
-          <thead><tr><th>Tool</th><th>Free plan</th><th>How this project stays inside it</th></tr></thead>
-          <tbody>
-            <tr><td>Make</td><td>1,000 credits a month, 2 active scenarios</td><td>Exactly 2 scenarios. Limits and duplicates are stopped before Make runs.</td></tr>
-            <tr><td>Apollo</td><td>75 enrichment credits a month</td><td>3 new leads a day, 45 a month. Same email twice reuses the saved result.</td></tr>
-            <tr><td>Hunter</td><td>Monthly free verifications</td><td>Same daily limit as Apollo.</td></tr>
-            <tr><td>Groq</td><td>Free tier with rate limits</td><td>Chat capped per day. Short answers.</td></tr>
-            <tr><td>Supabase</td><td>Free project, Edge Functions included</td><td>Small tables. Tables are locked; only server code reads them.</td></tr>
-            <tr><td>Apify</td><td>$5 free usage a month</td><td>One small scrape a week.</td></tr>
-            <tr><td>Clay</td><td>Free plan (no API after the trial)</td><td>Clay runs once a week on about 10 rows; results load into Supabase.</td></tr>
-            <tr><td>HubSpot / Salesforce</td><td>Free CRM / Developer Edition</td><td>Test accounts only.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
+<section>
+  <div class="wrap">
+    <h2>Built to stay free</h2>
+    <p class="sub">Every tool runs on its free plan. Daily limits stop one visitor from using everything up.</p>
+    <div class="tablewrap"><table>
+      <tr><th>Tool</th><th>Free plan</th><th>How LeadPilot stays inside it</th></tr>
+      <tr><td>Make</td><td>1,000 credits a month, 2 active flows</td><td>One flow; about 30 to 60 credits per search</td></tr>
+      <tr><td>Apify</td><td>$5 of usage a month</td><td>About 2 to 6 cents per search, capped per run</td></tr>
+      <tr><td>Apollo</td><td>Search is free, emails use credits</td><td>B2B searches stop at 10 people</td></tr>
+      <tr><td>Hunter</td><td>50 credits a month</td><td>Only emails that exist get checked</td></tr>
+      <tr><td>Groq</td><td>Free daily request and token limits</td><td>All leads scored in one request</td></tr>
+      <tr><td>Supabase, Salesforce</td><td>Free plan, Developer Edition</td><td>No paid features used</td></tr>
+      <tr><td>Clay</td><td>Free plan, no API</td><td>One manual research run</td></tr>
+    </table></div>
+  </div>
+</section>
 </main>
 
 <footer>
-  <div class="wrap">
-    <span>Built by <a href="https://www.linkedin.com/in/utkarsh-kapoor-618256203" target="_blank" rel="noopener">Utkarsh Kapoor</a> &middot; <a href="https://autothynk.com" target="_blank" rel="noopener">Autothynk</a></span>
-    <span><a id="ghFoot" href="#">Source on GitHub</a></span>
-  </div>
+  <div class="wrap">Built by Utkarsh Kapoor &middot; <a id="ghFoot" href="#">Code on GitHub</a> &middot; Leads found here come from public business listings and are used only for this demo.</div>
 </footer>
 
 <script>
-// ---- Settings -------------------------------------------------------------
 const CONFIG = {
-  FUNCTIONS_URL: "https://uojopcqsnseifdgaudpe.supabase.co/functions/v1",
-  GITHUB_URL: "https://github.com/utkarshkapoor95/leadpilot"
+  FN: "https://uojopcqsnseifdgaudpe.supabase.co/functions/v1",
+  GITHUB_URL: "https://github.com/utkarshkapoor95/leadpilot",
+  SAMPLE_RUN_ID: "",
 };
-// ---------------------------------------------------------------------------
-
 for (const id of ["ghNav", "ghBtn", "ghFoot"]) document.getElementById(id).href = CONFIG.GITHUB_URL;
-
 const $ = (s) => document.querySelector(s);
-const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const scoreColor = (s) => (s >= 70 ? "var(--hot)" : s >= 40 ? "var(--warm)" : "var(--faint)");
-const emailBadge = (st) => {
-  const s = String(st || "unknown").toLowerCase();
-  const cls = s === "valid" ? "ok" : s === "invalid" ? "bad" : "warn";
-  const label = { valid: "email valid", invalid: "email invalid", accept_all: "accepts all mail", webmail: "personal email", disposable: "throwaway email" }[s] || "email unknown";
-  return `<span class="badge ${cls}">${esc(label)}</span>`;
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const api = async (path, body) => {
+  const r = await fetch(`${CONFIG.FN}/${path}`, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+  let d = {};
+  try { d = await r.json(); } catch (_) {}
+  return { ok: r.ok && d.ok !== false, status: r.status, d };
 };
-const routeBadges = (r) => String(r || "").split("+").map((x) => x.trim()).filter(Boolean)
-  .map((x) => `<span class="badge ${x === "Salesforce" ? "hot" : ""}">${esc(x)}</span>`).join("");
 
-let hiringRows = [];
+/* ---------- pipeline display ---------- */
+const ORDER = ["groq1", "make", "find", "hunter", "groq2", "save", "mcp"];
+const STEP_MAP = { make: "make", finding: "find", checking: "hunter", scoring: "groq2", saving: "save", done: "mcp" };
+let mode = "b2c";
+function lightUp(key, text, pct) {
+  const idx = ORDER.indexOf(key);
+  document.querySelectorAll(".node").forEach((n) => {
+    const i = ORDER.indexOf(n.dataset.k);
+    n.classList.remove("active", "done");
+    const st = n.querySelector(".st");
+    if (i < idx) { n.classList.add("done"); st.textContent = "Done"; }
+    else if (i === idx) { n.classList.add("active"); st.textContent = key === "mcp" ? "Ready to chat" : "Working"; }
+    else st.textContent = "Waiting";
+  });
+  const find = document.querySelector('.node[data-k="find"]');
+  find.querySelector("b").textContent = mode === "b2b" ? "Apollo" : "Apify";
+  find.style.setProperty("--c", mode === "b2b" ? "var(--apollo)" : "var(--apify)");
+  if (key === "mcp") document.querySelector('.node[data-k="mcp"]').classList.add("done");
+  $("#bar").style.width = (pct ?? Math.round(((idx + 1) / ORDER.length) * 100)) + "%";
+  if (text) $("#say").innerHTML = text;
+}
+const SAYS = {
+  make: () => "<b>Make</b> received the job and started the flow.",
+  find: () => mode === "b2b"
+    ? "<b>Apollo</b> is searching for people with the right job titles, then getting their work emails."
+    : "<b>Apify</b> is searching Google Maps in your city and visiting each website to find emails. This is the longest step.",
+  hunter: (r) => `<b>Hunter</b> is checking each email is real${r.found ? "" : ""}.`,
+  groq2: (r) => `<b>Groq</b> is scoring ${r.found || "the"} leads against your business and writing a first email for each.`,
+  save: () => "<b>Salesforce</b> is getting every lead as a new Lead, and <b>Supabase</b> is saving them for this page.",
+  mcp: (r) => `Done. ${r.found || 0} leads found. Ask the <b>MCP chat</b> about them below.`,
+};
 
-async function loadPublic() {
-  try {
-    const r = await fetch(`${CONFIG.FUNCTIONS_URL}/public-data`);
-    const d = await r.json();
-    $("#sTotal").textContent = d.stats.total_leads;
-    $("#sHot").textContent = d.stats.hot_leads;
-    $("#sAvg").textContent = d.stats.average_score;
-    $("#sHiring").textContent = d.stats.hiring_companies_this_week;
-    $("#recent").innerHTML = d.recent.length ? d.recent.map((l) => `
-      <tr><td><b>${esc(l.name)}</b>${l.demo_data ? ' <span class="badge">demo</span>' : ""}<br><small>${esc(l.title || "")}${l.company ? " &middot; " + esc(l.company) : ""}</small></td>
-      <td><b style="color:${scoreColor(l.score)}">${esc(l.score ?? "-")}</b></td>
-      <td>${routeBadges(l.route)}</td></tr>`).join("") : `<tr><td colspan="3" class="empty">No leads yet. Be the first.</td></tr>`;
-    hiringRows = d.hiring || [];
-    $("#hiring").innerHTML = hiringRows.length ? hiringRows.map((h) => `
-      <tr><td><b>${esc(h.company)}</b><br><small>${esc(h.company_domain || h.location || "")}</small></td>
-      <td>${/^https?:\/\//i.test(h.job_url || "") ? `<a href="${esc(h.job_url)}" target="_blank" rel="noopener nofollow">${esc(h.job_title)}</a>` : esc(h.job_title)}<br><small>${esc(h.location || "")}</small></td>
-      <td><small>${h.clay_researched ? esc(h.clay_summary) : "Waiting for this week's Clay run"}</small></td>
-      <td><small>${esc(h.clay_first_line || "")}</small></td></tr>`).join("") : `<tr><td colspan="4" class="empty">This week's list is on its way.</td></tr>`;
-    $("#csvBtn").disabled = !hiringRows.length;
-  } catch (e) {
-    $("#recent").innerHTML = `<tr><td colspan="3" class="empty">Couldn't load right now.</td></tr>`;
-    $("#hiring").innerHTML = `<tr><td colspan="4" class="empty">Couldn't load right now.</td></tr>`;
+/* ---------- step 1 ---------- */
+let biz = null, pick = null, count = 5, runId = null, poll = null, t0 = 0, timer = null, lastLeads = [];
+function setStep(n) {
+  ["s1", "s2", "s3"].forEach((id, i) => { const el = $("#" + id); el.className = i + 1 === n ? "on" : i + 1 < n ? "ok" : ""; });
+  $("#step1").classList.toggle("hidden", n !== 1);
+  $("#step2").classList.toggle("hidden", n !== 2);
+  $("#step3").classList.toggle("hidden", n !== 3);
+}
+$("#exampleBtn").onclick = () => {
+  $("#site").value = "";
+  $("#desc").value = "A family restaurant in Gwalior serving North Indian food, with a party hall for 80 guests. We also cater for birthdays, office lunches and small weddings.";
+  $("#city").value = "Gwalior, India";
+};
+$("#analyzeBtn").onclick = async () => {
+  const b = $("#analyzeBtn");
+  $("#err1").textContent = "";
+  b.disabled = true; b.innerHTML = '<span class="spin"></span> Groq is reading...';
+  lightUp("groq1", "<b>Groq</b> is reading your business to work out who should buy from you.", 8);
+  const { ok, d } = await api("analyze", { website: $("#site").value, description: $("#desc").value, location: $("#city").value });
+  b.disabled = false; b.textContent = "Read my business";
+  if (!ok) { $("#err1").textContent = d.error || "Something went wrong. Try again."; return; }
+  biz = d;
+  if (!$("#city").value && d.location) $("#city").value = d.location;
+  $("#bizName").textContent = d.business_name;
+  $("#bizSum").textContent = d.summary;
+  $("#chips").innerHTML = (d.customers || []).map((c, i) =>
+    `<button type="button" class="chip" data-i="${i}"><b>${esc(c.label)}</b><span class="tag ${c.mode}">${c.mode.toUpperCase()}</span><small>${esc(c.why)}</small></button>`).join("");
+  document.querySelectorAll(".chip").forEach((el) => el.onclick = () => choose(+el.dataset.i));
+  if (d.customers?.length) choose(0);
+  document.querySelector('.node[data-k="groq1"]').classList.add("done");
+  $("#say").innerHTML = `<b>Groq</b> read ${esc(d.business_name)} and suggested ${d.customers?.length || 0} kinds of customers. Pick one.`;
+  setStep(2);
+};
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll("#modeSeg button").forEach((x) => x.classList.toggle("on", x.dataset.m === m));
+  $("#modeHint").textContent = m === "b2b" ? "Apollo searches for people by job title." : "Apify searches Google Maps in your city.";
+  document.querySelectorAll("#countSeg button").forEach((x) => { x.disabled = m === "b2b" && +x.dataset.n > 10; });
+  if (m === "b2b" && count > 10) setCount(10);
+}
+function setCount(n) { count = n; document.querySelectorAll("#countSeg button").forEach((x) => x.classList.toggle("on", +x.dataset.n === n)); }
+function choose(i) {
+  pick = biz.customers[i];
+  $("#custom").value = "";
+  document.querySelectorAll(".chip").forEach((el) => el.classList.toggle("sel", +el.dataset.i === i));
+  setMode(pick.mode);
+}
+$("#custom").oninput = () => { if ($("#custom").value.trim()) { pick = null; document.querySelectorAll(".chip").forEach((el) => el.classList.remove("sel")); } };
+document.querySelectorAll("#modeSeg button").forEach((x) => x.onclick = () => setMode(x.dataset.m));
+document.querySelectorAll("#countSeg button").forEach((x) => x.onclick = () => !x.disabled && setCount(+x.dataset.n));
+$("#backBtn").onclick = () => setStep(1);
+
+/* ---------- step 2: start a run ---------- */
+$("#runBtn").onclick = async () => {
+  const b = $("#runBtn");
+  $("#err2").textContent = "";
+  const custom = $("#custom").value.trim();
+  if (!pick && !custom) { $("#err2").textContent = "Pick a customer type or describe one."; return; }
+  b.disabled = true; b.innerHTML = '<span class="spin"></span> Starting...';
+  const { ok, d } = await api("start-run", {
+    business_name: biz.business_name, business_summary: biz.summary, location: $("#city").value,
+    mode, count, customer: pick || {}, custom_customer: custom,
+  });
+  b.disabled = false; b.textContent = "Find my leads";
+  if (!ok) {
+    $("#err2").textContent = d.error || "Something went wrong. Try again.";
+    if (d.limited && CONFIG.SAMPLE_RUN_ID) $("#err2").innerHTML += ' <a href="#" id="seeSample">Watch the sample run</a>';
+    const s = $("#seeSample"); if (s) s.onclick = (e) => { e.preventDefault(); playSample(); };
+    return;
+  }
+  startTracking(d.run_id, d.customer);
+};
+
+function startTracking(id, label) {
+  runId = id; lastLeads = [];
+  setStep(3);
+  $("#runHead").textContent = `Finding ${count} ${label || "leads"}...`;
+  $("#runSub").textContent = "Watch the workflow at the top of the page light up step by step.";
+  $("#leads").innerHTML = ""; $("#sumline").classList.add("hidden"); $("#resActs").classList.add("hidden"); $("#chat").classList.add("hidden"); $("#msgs").innerHTML = "";
+  lightUp("make", SAYS.make());
+  document.getElementById("pipe").scrollIntoView({ behavior: "smooth", block: "start" });
+  t0 = Date.now();
+  clearInterval(timer);
+  timer = setInterval(() => { $("#pipeTimer").textContent = `Running for ${Math.round((Date.now() - t0) / 1000)} seconds`; }, 1000);
+  clearInterval(poll);
+  poll = setInterval(check, 2500);
+  check();
+}
+async function check() {
+  const { ok, d } = await api(`run-status?id=${runId}`);
+  if (!ok) return;
+  const r = d.run;
+  mode = r.mode;
+  if (r.status === "failed") {
+    clearInterval(poll); clearInterval(timer);
+    $("#runHead").textContent = "This search stopped";
+    $("#runSub").textContent = r.message || "Something went wrong. Try a wider customer type or a bigger city.";
+    $("#say").innerHTML = esc(r.message || "The run stopped.");
+    $("#resActs").classList.remove("hidden");
+    return;
+  }
+  const key = STEP_MAP[r.step] || "make";
+  lightUp(key, SAYS[key](r));
+  if (d.leads?.length) renderLeads(d.leads);
+  if (r.status === "done") {
+    clearInterval(poll); clearInterval(timer);
+    const secs = Math.round((new Date(r.finished_at) - new Date(r.created_at)) / 1000);
+    $("#pipeTimer").textContent = `Finished in ${secs} seconds`;
+    finish(d.leads || [], r);
   }
 }
-
-$("#csvBtn").addEventListener("click", () => {
-  const cols = ["company", "company_domain", "job_title", "location", "job_url", "clay_summary", "clay_first_line", "week_of"];
-  const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const csv = [cols.join(","), ...hiringRows.map((r) => cols.map((c) => cell(r[c])).join(","))].join("\n");
+function scoreColor(s) { return s >= 70 ? "var(--good)" : s >= 40 ? "var(--warn)" : "#94a3b8"; }
+function emailBadge(l) {
+  if (!l.email) return '<span class="badge none">no email</span>';
+  return l.email_status === "valid" ? '<span class="badge valid">email checked</span>' : `<span class="badge other">${esc(l.email_status || "unchecked")}</span>`;
+}
+function renderLeads(leads) {
+  lastLeads = leads;
+  $("#leads").innerHTML = leads.map((l, i) => `
+    <div class="lead-c" style="animation-delay:${i * 40}ms">
+      <div class="score" style="background:${scoreColor(l.score)}">${l.score ?? "-"}</div>
+      <div>
+        <h4>${esc(l.name)}${l.salesforce_id ? ' <span class="badge valid" title="Saved as a Salesforce Lead">in Salesforce</span>' : ""}</h4>
+        <div class="meta">${esc([l.title, l.company && l.company !== l.name ? l.company : "", l.address].filter(Boolean).join(" · "))}</div>
+        <div class="why">${esc(l.reason || "")}</div>
+        <div class="meta">${l.email ? esc(l.email) : ""} ${emailBadge(l)}${l.phone ? " · " + esc(l.phone) : ""}${l.website ? ` · <a href="${esc(l.website)}" target="_blank" rel="noopener nofollow">website</a>` : ""}${l.linkedin_url ? ` · <a href="${esc(l.linkedin_url)}" target="_blank" rel="noopener nofollow">LinkedIn</a>` : ""}</div>
+      </div>
+      <div class="acts"><button class="btn sm" type="button" data-d="${i}">First email</button></div>
+      <div class="draft">${esc(l.draft_email || "No draft for this lead.")}</div>
+    </div>`).join("");
+  document.querySelectorAll("[data-d]").forEach((b) => b.onclick = () => b.closest(".lead-c").classList.toggle("open"));
+}
+function finish(leads, r) {
+  renderLeads(leads);
+  const withEmail = leads.filter((l) => l.email).length;
+  const hot = leads.filter((l) => (l.score ?? 0) >= 70).length;
+  const avg = leads.length ? Math.round(leads.reduce((a, l) => a + (l.score || 0), 0) / leads.length) : 0;
+  $("#runHead").textContent = leads.length ? `${leads.length} leads found for ${r.business_name}` : "No leads came back";
+  $("#runSub").textContent = leads.length ? `${r.customer} in ${r.location || "your area"}, found with ${r.mode === "b2b" ? "Apollo" : "Apify on Google Maps"}. Every lead is also in Salesforce.` : "Try a wider customer type or a bigger city.";
+  $("#sumline").innerHTML = `<div><b>${leads.length}</b><span>leads</span></div><div><b>${hot}</b><span>score 70+</span></div><div><b>${avg}</b><span>average score</span></div><div><b>${withEmail}</b><span>with an email</span></div>`;
+  $("#sumline").classList.toggle("hidden", !leads.length);
+  $("#resActs").classList.remove("hidden");
+  if (leads.length && runId) $("#chat").classList.remove("hidden");
+  lightUp("mcp", SAYS.mcp(r), 100);
+}
+$("#againBtn").onclick = () => { setStep(biz ? 2 : 1); document.getElementById("try").scrollIntoView({ behavior: "smooth" }); };
+$("#csvBtn").onclick = () => {
+  const cols = ["name", "title", "company", "email", "email_status", "phone", "website", "address", "score", "reason", "draft_email"];
+  const csv = [cols.join(",")].concat(lastLeads.map((l) => cols.map((c) => `"${String(l[c] ?? "").replace(/"/g, '""')}"`).join(","))).join("\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-  a.download = `hiring-companies-${hiringRows[0]?.week_of || "this-week"}.csv`;
-  a.click();
-});
-
-// ---- Live demo ----
-const steps = ["make", "apollo", "hunter", "groq", "route", "db"];
-function setStep(i, state) {
-  const li = document.querySelector(`#checks li[data-k="${steps[i]}"]`);
-  li.className = state;
-  li.querySelector(".dot").textContent = state === "ok" ? "\u2713" : "";
-}
-function resetSteps() { steps.forEach((_, i) => setStep(i, "")); }
-
-let ticker;
-$("#leadForm").addEventListener("submit", async (ev) => {
-  ev.preventDefault();
-  const f = ev.target;
-  $("#formErr").textContent = "";
-  $("#result").style.display = "none";
-  $("#go").disabled = true;
-  resetSteps();
-  let i = 0;
-  setStep(0, "run");
-  ticker = setInterval(() => { if (i < steps.length - 1) { setStep(i, "ok"); i++; setStep(i, "run"); } }, 1800);
-  try {
-    const r = await fetch(`${CONFIG.FUNCTIONS_URL}/submit`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: f.elements.namedItem("name").value, email: f.elements.namedItem("email").value, website: f.elements.namedItem("website").value }),
-    });
-    const d = await r.json();
-    clearInterval(ticker);
-    if (d.limited) {
-      steps.forEach((_, k) => setStep(k, "ok"));
-      showResult(SAMPLE_LEAD, false, true);
-      return;
-    }
-    if (!r.ok || !d.ok) {
-      resetSteps();
-      $("#formErr").textContent = d.error || "Something went wrong. Please try again.";
-      return;
-    }
-    steps.forEach((_, k) => setStep(k, "ok"));
-    showResult(d.lead || {}, d.cached);
-    loadPublic();
-  } catch (e) {
-    clearInterval(ticker);
-    resetSteps();
-    $("#formErr").textContent = "Couldn't reach the router. Please try again in a minute.";
-  } finally {
-    $("#go").disabled = false;
-  }
-});
-
-// Shown when today's free demo runs are used up, so visitors still see a real result.
-const SAMPLE_LEAD = {
-  full_name: "Priya Raman (sample)", title: "Head of Growth", company: "Brightpath Labs", company_size: 180,
-  industry: "fintech", email_status: "valid", fit_score: 91, route: "HubSpot + Salesforce",
-  score_reason: "Growth leader at a 180-person fintech: decision maker, right size.",
+  a.download = "leadpilot-leads.csv"; a.click();
 };
 
-function showResult(l, cached, sample) {
-  const s = Number(l.fit_score ?? 0);
-  const label = s >= 70 ? "Hot lead" : s >= 40 ? "Warm lead" : "Low fit";
-  $("#result").innerHTML = `
-    ${cached ? '<p class="note" style="margin-top:0">This email was already routed, so here is the saved result (no credits used).</p>' : ""}
-    ${sample ? '<p class="note" style="margin-top:0">Today\'s free demo runs are used up, so here is a sample result from an earlier run. Try again tomorrow, or ask the chat about the leads below.</p>' : ""}
-    <div class="score"><div class="ring" style="--p:${s};--c:${scoreColor(s)}"><b>${s}</b></div>
-      <div><b>${label}</b><br><small style="color:var(--muted)">${esc(l.score_reason || "")}</small></div></div>
-    <dl class="kv">
-      <dt>Name</dt><dd>${esc(l.full_name || "-")}</dd>
-      <dt>Title</dt><dd>${esc(l.title || "Not found in Apollo")}</dd>
-      <dt>Company</dt><dd>${esc(l.company || "-")}${l.company_size ? ` <small style="color:var(--muted)">(${esc(l.company_size)} people)</small>` : ""}</dd>
-      <dt>Industry</dt><dd>${esc(l.industry || "-")}</dd>
-      <dt>Found in Apollo</dt><dd>${l.apollo_matched === false ? "No match (role or personal email)" : "Yes"}</dd>
-      <dt>Email check</dt><dd>${emailBadge(l.email_status)}</dd>
-      <dt>Sent to</dt><dd>${routeBadges(l.route) || "-"}</dd>
-    </dl>`;
-  $("#result").style.display = "block";
-}
-
-// ---- Chat ----
-function addMsg(text, who, via) {
-  const div = document.createElement("div");
-  div.className = `msg ${who}`;
-  div.textContent = text;
-  if (via) { const s = document.createElement("span"); s.className = "via"; s.textContent = via; div.appendChild(s); }
-  $("#msgs").appendChild(div);
-  $("#msgs").scrollTop = $("#msgs").scrollHeight;
-  return div;
+/* ---------- chat ---------- */
+function addMsg(text, who, tools) {
+  const el = document.createElement("div");
+  el.className = "m " + who;
+  el.textContent = text;
+  if (tools?.length) { const s = document.createElement("small"); s.textContent = "MCP tools used: " + tools.join(", "); el.appendChild(s); }
+  $("#msgs").appendChild(el); $("#msgs").scrollTop = 1e6;
+  return el;
 }
 async function ask(q) {
-  q = q.trim();
-  if (!q) return;
-  addMsg(q, "me");
-  $("#q").value = "";
+  if (!q || !runId) return;
+  addMsg(q, "u");
+  const wait = addMsg("Thinking...", "b");
   $("#askBtn").disabled = true;
-  const wait = addMsg("Thinking...", "bot");
-  try {
-    const r = await fetch(`${CONFIG.FUNCTIONS_URL}/chat`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: q }) });
-    const d = await r.json();
-    wait.remove();
-    if (!r.ok || !d.ok) addMsg(d.error || "Something went wrong.", "bot");
-    else addMsg(d.answer, "bot", d.tools_used?.length ? `Groq called MCP tool: ${d.tools_used.join(", ")}` : "Groq");
-  } catch (e) {
-    wait.remove();
-    addMsg("Couldn't reach the chat right now.", "bot");
-  } finally {
-    $("#askBtn").disabled = false;
-  }
+  const { ok, d } = await api("chat", { run_id: runId, question: q });
+  $("#askBtn").disabled = false;
+  wait.remove();
+  addMsg(ok ? d.answer : (d.error || "Something went wrong."), "b", ok ? d.tools_used : null);
 }
-$("#askForm").addEventListener("submit", (e) => { e.preventDefault(); ask($("#q").value); });
-$("#chips").addEventListener("click", (e) => { if (e.target.classList.contains("chip")) ask(e.target.textContent); });
+document.querySelectorAll("#qs button").forEach((b) => b.onclick = () => ask(b.textContent));
+$("#askBtn").onclick = () => { const q = $("#q").value.trim(); $("#q").value = ""; ask(q); };
+$("#q").onkeydown = (e) => { if (e.key === "Enter") $("#askBtn").click(); };
 
-loadPublic();
+/* ---------- sample run (replays a real finished run) ---------- */
+async function playSample() {
+  if (!CONFIG.SAMPLE_RUN_ID) { document.getElementById("try").scrollIntoView({ behavior: "smooth" }); return; }
+  const { ok, d } = await api(`run-status?id=${CONFIG.SAMPLE_RUN_ID}`);
+  if (!ok) return;
+  runId = CONFIG.SAMPLE_RUN_ID; mode = d.run.mode;
+  setStep(3);
+  $("#runHead").textContent = `Sample run: ${d.run.customer} for ${d.run.business_name}`;
+  $("#runSub").textContent = "A real run, replayed. Start your own above any time.";
+  $("#leads").innerHTML = ""; $("#chat").classList.add("hidden");
+  document.getElementById("pipe").scrollIntoView({ behavior: "smooth", block: "start" });
+  const seq = ["groq1", "make", "find", "hunter", "groq2", "save"];
+  for (const k of seq) {
+    lightUp(k, k === "groq1" ? `<b>Groq</b> read ${esc(d.run.business_name)}.` : SAYS[k]({ found: d.leads.length }));
+    await new Promise((res) => setTimeout(res, 1400));
+  }
+  finish(d.leads, d.run);
+}
+$("#sampleBtn").onclick = playSample;
+
+/* ---------- Clay proof section ---------- */
+(async () => {
+  try {
+    const r = await fetch("clay/clay-research.csv", { cache: "no-store" });
+    if (!r.ok) return;
+    const rows = (await r.text()).trim().split(/\r?\n/).map((line) => {
+      const out = []; let cur = "", q = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (q) { if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; }
+        else if (ch === '"') q = true; else if (ch === ",") { out.push(cur); cur = ""; } else cur += ch;
+      }
+      out.push(cur); return out;
+    });
+    if (rows.length < 2) return;
+    $("#clayBox").innerHTML = "<table><tr>" + rows[0].map((h) => `<th>${esc(h)}</th>`).join("") + "</tr>" +
+      rows.slice(1).map((r) => "<tr>" + r.map((c) => `<td>${esc(c)}</td>`).join("") + "</tr>").join("") + "</table>";
+    $("#clayCsv").classList.remove("hidden");
+  } catch (_) {}
+})();
+const gif = $("#clayGif");
+gif.onload = () => gif.classList.remove("hidden");
+gif.onerror = () => gif.remove();
+gif.loading = "eager";
 </script>
 </body>
 </html>
