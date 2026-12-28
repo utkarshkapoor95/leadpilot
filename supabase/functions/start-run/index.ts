@@ -1,7 +1,7 @@
 // start-run: step 2 of LeadPilot. Saves the visitor's choices as a "run" in Supabase and hands it to Make,
 // which finds the leads (Apify for B2C, Apollo for B2B), checks emails (Hunter), scores them (Groq),
 // saves them (Supabase) and sends them to Salesforce. The page then follows the run with run-status.
-// Secrets used: MAKE_WEBHOOK_URL, GROQ_API_KEY, optional RUN_DAILY_LIMIT (default 10).
+// Secrets used: MAKE_WEBHOOK_URL, GROQ_API_KEY, optional RUN_DAILY_LIMIT (default 20).
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -106,7 +106,7 @@ Deno.serve(async (req) => {
   }
   if (!label && !custom) return json({ error: "Pick a customer type or describe one." }, 400);
 
-  if (await usedToday("run") >= Number(Deno.env.get("RUN_DAILY_LIMIT") ?? 10)) {
+  if (await usedToday("run") >= Number(Deno.env.get("RUN_DAILY_LIMIT") ?? 20)) {
     return json({ ok: false, limited: true, error: "Today's free lead searches are used up. Try again tomorrow, or watch the sample run below." }, 429);
   }
 

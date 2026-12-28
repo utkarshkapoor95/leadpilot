@@ -81,7 +81,7 @@ The live page shows the workflow as a row of tools that light up one by one whil
 | Groq | Free daily limits | All leads scored in one request |
 | Supabase, Salesforce | Free plan, Developer Edition | No paid features |
 
-Daily limits in the functions: 60 business reads, 10 searches, 80 chat questions.
+Daily limits in the functions: 60 business reads, 20 searches, 80 chat questions.
 
 ## Run it yourself
 
