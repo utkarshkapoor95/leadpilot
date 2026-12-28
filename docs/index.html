@@ -259,8 +259,8 @@ footer{padding:36px 0;color:var(--muted);font-size:14px;text-align:center}
         </div>
         <div>
           <label>How many leads</label>
-          <div class="seg" id="countSeg"><button type="button" data-n="5" class="on">5</button><button type="button" data-n="10">10</button><button type="button" data-n="20">20</button><button type="button" data-n="25">25</button></div>
-          <div class="hint">B2B stops at 10, because each Apollo email uses a free credit.</div>
+          <div class="seg" id="countSeg"><button type="button" data-n="5" class="on">5</button><button type="button" data-n="10">10</button></div>
+          <div class="hint">B2B stops at 5, because each Apollo email uses a free credit.</div>
         </div>
       </div>
       <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
@@ -438,8 +438,8 @@ function setMode(m) {
   mode = m;
   document.querySelectorAll("#modeSeg button").forEach((x) => x.classList.toggle("on", x.dataset.m === m));
   $("#modeHint").textContent = m === "b2b" ? "Apollo searches for people by job title." : "Apify searches Google Maps in your city.";
-  document.querySelectorAll("#countSeg button").forEach((x) => { x.disabled = m === "b2b" && +x.dataset.n > 10; });
-  if (m === "b2b" && count > 10) setCount(10);
+  document.querySelectorAll("#countSeg button").forEach((x) => { x.disabled = m === "b2b" && +x.dataset.n > 5; });
+  if (m === "b2b" && count > 5) setCount(5);
 }
 function setCount(n) { count = n; document.querySelectorAll("#countSeg button").forEach((x) => x.classList.toggle("on", +x.dataset.n === n)); }
 function choose(i) {

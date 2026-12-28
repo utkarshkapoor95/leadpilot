@@ -73,7 +73,7 @@ async function groqJSON(system: string, user: string, maxTokens = 1500): Promise
 
 const clean = (v: unknown, max = 200) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
 
-const COUNTS = [5, 10, 20, 25];
+const COUNTS = [5, 10];
 
 const CUSTOM_SYSTEM = `Turn a customer description into search inputs. Reply with JSON only:
 {"label": "short customer type", "search": "2-4 word Google Maps search for this kind of place", "titles": "2-3 job titles, comma separated"}`;
@@ -86,8 +86,8 @@ Deno.serve(async (req) => {
 
   const mode = body.mode === "b2b" ? "b2b" : "b2c";
   let count = Number(body.count ?? 10);
-  if (!COUNTS.includes(count)) count = 10;
-  if (mode === "b2b" && count > 10) count = 10; // Apollo free plan: each email costs a credit
+  if (!COUNTS.includes(count)) count = 5;
+  if (mode === "b2b") count = 5; // Apollo free plan: each email costs a credit
   const businessName = clean(body.business_name, 80) || "My business";
   const summary = clean(body.business_summary, 400);
   const location = clean(body.location, 80);
@@ -140,7 +140,8 @@ Deno.serve(async (req) => {
     locationQuery: location,
     maxCrawledPlacesPerSearch: count,
     language: "en",
-    scrapeContacts: true,
+    website: "withWebsite", // only places with a website, so there is a site to read an email from
+    scrapeContacts: true, // reads each website's contact details (emails)
     skipClosedPlaces: true,
   };
   const apolloSearch = {

@@ -15,7 +15,7 @@ Built only on free plans, with these tools working together:
 ```
 Visitor's business ─► Groq reads it, suggests 4 customer types
                            │
-            visitor picks a customer type, 5 / 10 / 20 / 25 leads, B2C or B2B
+            visitor picks a customer type, 5 or 10 leads, B2C or B2B
                            │
                            ▼
           start-run (daily limit) ─► ONE Make flow (webhook)
