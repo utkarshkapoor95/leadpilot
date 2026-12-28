@@ -445,8 +445,8 @@ function setMode(m) {
   if (m === "b2b" && count > 5) setCount(5);
   showTimes();
 }
-// Rough search times from our own test runs (B2C reads 15 to 20 places on Google Maps; B2B asks Apollo).
-const TIMES = { b2c: { 5: "about 2 min", 10: "2 to 3 min" }, b2b: { 5: "about 15 sec", 10: "" } };
+// Rough search times from our own test runs (B2C reads 5 or 10 places on Google Maps; B2B asks Apollo).
+const TIMES = { b2c: { 5: "about 1 to 2 min", 10: "about 2 to 3 min" }, b2b: { 5: "about 15 sec", 10: "" } };
 function showTimes() {
   document.querySelectorAll("#countSeg button").forEach((x) => {
     const t = TIMES[mode] && TIMES[mode][x.dataset.n];

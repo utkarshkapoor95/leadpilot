@@ -143,7 +143,7 @@ Deno.serve(async (req) => {
   const apifyInput = {
     searchStringsArray: [search],
     locationQuery: location,
-    maxCrawledPlacesPerSearch: count === 5 ? 15 : 20, // look at more places, Make keeps the ones with an email
+    maxCrawledPlacesPerSearch: count, // kept small so a search finishes in about a minute
     language: "en",
     website: "withWebsite", // only places with a website, so there is a site to read an email from
     scrapeContacts: true, // reads each website's contact details (emails)
